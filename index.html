@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Monitoring Hafalan Santri | Rumah Quran Al-Khansa</title>
+<title>Tracking Hafalan Santri | Rumah Quran Al-Khansa</title>
 <style>
 :root{--bg:#f4f7f5;--panel:#fff;--text:#18332b;--muted:#65776f;--line:#dce7e1;--green:#176b50;--green2:#e4f3eb;--accent:#d5eee0;--danger:#a63333;--shadow:0 8px 28px rgba(21,61,44,.07)}
 [data-theme="dark"]{--bg:#101a17;--panel:#172521;--text:#e6f2eb;--muted:#a3b8ad;--line:#30443b;--green:#8bd4ad;--green2:#203c2f;--accent:#294c3a;--danger:#ff9d9d;--shadow:0 8px 28px rgba(0,0,0,.2)}
@@ -480,6 +480,78 @@ pre,.reporttext{max-width:100%;overflow:auto;white-space:pre-wrap;overflow-wrap:
 <style>
 .level-exam-panel{margin:18px 0 8px;padding:16px;border:2px solid var(--ui-blue,#0757a6);border-radius:14px;background:var(--panel);color:var(--text)}.level-exam-panel h3{margin:0 0 6px;font-size:18px}.level-exam-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:12px 0}.level-exam-check{display:flex;align-items:center;gap:10px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--green2);font-weight:800}.level-exam-check input{width:22px;height:22px;accent-color:var(--green);flex:0 0 auto}.level-exam-status{padding:11px 12px;border-radius:9px;background:var(--bg);border:1px solid var(--line);font-weight:750}.level-exam-status.done{border-color:#168653!important;background:#087443!important;color:#fff!important;box-shadow:0 0 0 1px #168653 inset}.level-exam-status.pending{border-color:#d97706;color:#a94808;background:#080f1b!important}.level-exam-check.is-saved{background:#d7f5e5;border-color:#168653}[data-theme="dark"] .level-exam-status.done{background:#087443!important;color:#fff!important}[data-theme="dark"] .level-exam-status.pending{background:#080f1b!important;color:#ffb45c!important}#examSaveToast{position:fixed;top:16px;left:50%;transform:translate(-50%,-12px);opacity:0;pointer-events:none;z-index:100000;width:min(440px,calc(100vw - 24px));padding:15px 18px;border-radius:14px;background:#e4fff0;color:#123b29;border:2px solid #168653;box-shadow:0 10px 32px #0004;transition:opacity .18s ease,transform .18s ease}#examSaveToast.show{opacity:1;transform:translate(-50%,0)}#examSaveToast.error{background:#fff0f0;color:#781c1c;border-color:#b42318}#examSaveToast strong{display:block;font-size:16px;margin-bottom:4px}#examSaveToast span{display:block;font-size:13px;line-height:1.45}@media(max-width:680px){#examSaveToast{top:10px;padding:12px 14px}}.level-exam-status small{display:block;font-weight:500;color:var(--muted);margin-top:3px}@media(max-width:680px){.level-exam-grid{grid-template-columns:1fr}.level-exam-panel{padding:12px}}
 </style>
+
+<style id="visible-menu-input-default">
+/* Navigasi selalu terlihat, tanpa panel/kotak menu. */
+#floatingMenuToggle{display:none!important}
+.layout{display:block!important}
+.side,.side.menu-open,.side.menu-hidden-scroll{position:static!important;inset:auto!important;transform:none!important;opacity:1!important;visibility:visible!important;pointer-events:auto!important;display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:4px 12px!important;width:100%!important;max-width:100%!important;height:auto!important;max-height:none!important;overflow:visible!important;margin:0 0 14px!important;padding:0!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;z-index:auto!important}
+.menu-header-details{display:none!important}
+.side .nav,.side button.nav{display:inline-flex!important;flex:0 0 auto!important;width:auto!important;max-width:100%!important;margin:0!important;padding:7px 2px!important;border:0!important;border-radius:0!important;background:transparent!important;color:var(--text)!important;text-align:left!important;font-size:14px!important;font-weight:600!important;box-shadow:none!important}
+.side .nav.active{color:var(--green)!important;border-bottom:2px solid var(--green)!important;background:transparent!important}
+.menu-theme-footer{display:inline-flex!important;align-items:center!important;margin:0 0 0 auto!important;padding:0!important;border:0!important;background:transparent!important}
+.menu-footer-divider{display:none!important}
+.menu-theme-footer #themeBtn{padding:6px 9px!important;border-radius:7px!important}
+.content{width:100%!important;min-width:0!important}
+@media(max-width:700px){.side,.side.menu-open,.side.menu-hidden-scroll{gap:3px 10px!important;margin-bottom:12px!important}.side .nav,.side button.nav{font-size:12px!important;padding:6px 1px!important}.menu-theme-footer{margin-left:0!important}}
+</style>
+
+
+<style id="left-menu-and-inline-student-search">
+/* Menu utama berada di sisi kiri; seluruh nama menu selalu terlihat. */
+.layout{display:grid!important;grid-template-columns:205px minmax(0,1fr)!important;gap:18px!important;align-items:start!important}
+.side,.side.menu-open,.side.menu-hidden-scroll{position:sticky!important;top:12px!important;left:auto!important;transform:none!important;opacity:1!important;visibility:visible!important;pointer-events:auto!important;display:flex!important;flex-direction:column!important;flex-wrap:nowrap!important;align-items:stretch!important;gap:4px!important;width:205px!important;max-width:205px!important;height:auto!important;max-height:calc(100vh - 24px)!important;overflow-y:auto!important;overflow-x:hidden!important;margin:0!important;padding:0!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;z-index:10!important}
+.side .nav,.side button.nav{display:flex!important;flex:0 0 auto!important;justify-content:flex-start!important;width:100%!important;max-width:100%!important;margin:0!important;padding:9px 8px!important;border:0!important;border-radius:8px!important;background:transparent!important;color:var(--text)!important;text-align:left!important;font-size:13px!important;line-height:1.35!important;font-weight:650!important;white-space:normal!important;box-shadow:none!important}
+.side .nav.active{background:var(--green2)!important;color:var(--green)!important;border:0!important}
+.menu-header-details{display:none!important}
+.menu-theme-footer{display:flex!important;align-items:stretch!important;margin:8px 0 0!important;padding:0!important;border:0!important;background:transparent!important}
+.menu-theme-footer #themeBtn{width:100%!important;text-align:left!important}
+.menu-footer-divider{display:none!important}
+.content{width:100%!important;min-width:0!important}
+/* Pencarian santri berada di halaman Input, tepat di atas formulir. */
+.sticky-input-layout{display:block!important;width:100%!important;max-width:100%!important;min-width:0!important}
+#stickyStudentPicker{position:static!important;top:auto!important;left:auto!important;display:flex!important;flex-direction:column!important;gap:7px!important;width:100%!important;max-width:100%!important;max-height:none!important;height:auto!important;overflow:visible!important;margin:0 0 12px!important;padding:12px!important;border:1px solid var(--line)!important;border-radius:12px!important;background:var(--panel)!important;box-shadow:none!important;z-index:auto!important}
+#stickyStudentPicker .sticky-picker-heading{display:block!important;margin:0!important;font-size:16px!important}
+#stickyStudentPicker .sticky-picker-help{display:none!important}
+#stickyStudentPicker label[for="stickyStudentSearch"]{display:block!important;margin:0!important;font-size:13px!important}
+#stickyStudentSearch{width:100%!important;max-width:100%!important;min-width:0!important;min-height:46px!important;padding:10px 44px 10px 12px!important;border:1px solid var(--line)!important;border-radius:10px!important;background:var(--panel)!important;color:var(--text)!important;font-size:16px!important}
+#stickyStudentPicker label[for="stickyStudentClass"],#stickyStudentClass{display:none!important}
+#stickyStudentResults{display:flex;flex-direction:column;width:100%;max-height:280px;overflow:auto;margin:0;padding:0;gap:6px}
+#stickyStudentResults[hidden]{display:none!important}
+#stickyStudentResults .sticky-student-card{padding:9px 11px!important;text-align:left!important}
+.sticky-input-main{width:100%!important;max-width:100%!important;min-width:0!important}
+@media(max-width:900px){
+ .layout{grid-template-columns:1fr!important;gap:10px!important}
+ .side,.side.menu-open,.side.menu-hidden-scroll{position:static!important;top:auto!important;width:100%!important;max-width:100%!important;max-height:none!important;overflow:visible!important;display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;align-items:flex-start!important;gap:4px 8px!important;margin:0 0 10px!important}
+ .side .nav,.side button.nav{width:auto!important;max-width:100%!important;flex:0 0 auto!important;padding:7px 5px!important;font-size:12px!important}
+ .menu-theme-footer{margin:0!important;width:auto!important}
+ .menu-theme-footer #themeBtn{width:auto!important}
+}
+@media(max-width:560px){
+ .side,.side.menu-open,.side.menu-hidden-scroll{justify-content:flex-start!important;gap:3px 7px!important}
+ .side .nav,.side button.nav{font-size:11px!important;padding:6px 4px!important}
+ #stickyStudentPicker{padding:10px!important}
+}
+</style>
+
+
+<style id="remove-sticky-search-and-fix-menu-overflow">
+/* Hapus seluruh panel pencarian santri model sticky/sidebar dari halaman Input. */
+#stickyStudentPicker,.sticky-student-picker:not(.sad-student-picker){display:none!important}
+/* Menu kiri dibatasi pada kolomnya agar tidak meluber/menimpa konten. */
+.layout{display:grid!important;grid-template-columns:minmax(175px,205px) minmax(0,1fr)!important;gap:16px!important;align-items:start!important;width:100%!important;max-width:100%!important;min-width:0!important;overflow:clip!important}
+.side,.side.menu-open,.side.menu-hidden-scroll{position:sticky!important;top:12px!important;display:flex!important;flex-direction:column!important;flex-wrap:nowrap!important;align-items:stretch!important;gap:4px!important;width:100%!important;min-width:0!important;max-width:205px!important;max-height:calc(100vh - 24px)!important;overflow-x:hidden!important;overflow-y:auto!important;margin:0!important;padding:0!important;transform:none!important;opacity:1!important;visibility:visible!important;pointer-events:auto!important;background:transparent!important;border:0!important;box-shadow:none!important;z-index:5!important}
+.side .nav,.side button.nav{display:flex!important;flex:0 1 auto!important;width:100%!important;min-width:0!important;max-width:100%!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:normal!important;justify-content:flex-start!important;padding:9px 8px!important;margin:0!important;text-align:left!important}
+.content,.view,.panel,.sticky-input-layout,.sticky-input-main{min-width:0!important;max-width:100%!important}
+@media(max-width:900px){.layout{grid-template-columns:minmax(0,1fr)!important;gap:10px!important;overflow:visible!important}.side,.side.menu-open,.side.menu-hidden-scroll{position:relative!important;top:auto!important;max-width:100%!important;max-height:none!important;overflow:visible!important;flex-direction:row!important;flex-wrap:wrap!important;align-items:flex-start!important;gap:4px 8px!important;margin:0 0 12px!important}.side .nav,.side button.nav{width:auto!important;max-width:100%!important;flex:0 1 auto!important;font-size:12px!important;padding:7px 6px!important}}
+@media(max-width:560px){.side,.side.menu-open,.side.menu-hidden-scroll{gap:3px 6px!important}.side .nav,.side button.nav{font-size:11px!important;padding:6px 5px!important}.content{width:100%!important}}
+</style>
+
+<style id="fix-input-report-panel-leak">
+/* Panel pratinjau Laporan WhatsApp tidak ditampilkan di halaman Input Hafalan.
+   Laporan lengkap tetap tersedia melalui menu Laporan WhatsApp tersendiri. */
+#inputLiveReport,.input-live-report{display:none!important}
+</style>
 </head>
 <body>
 <div class="page-jump-controls" id="pageJumpControls" aria-label="Navigasi halaman">
@@ -494,7 +566,7 @@ pre,.reporttext{max-width:100%;overflow:auto;white-space:pre-wrap;overflow-wrap:
   <div class="menu-header-title">Monitoring Hafalan Santri</div>
   <p class="menu-header-subtitle">Rumah Quran Al-Khansa · Input dan laporan WhatsApp</p>
 </section>
-<button class="nav active" data-view="dashboard">▦ Dashboard</button><button class="nav" data-view="achievementDashboard">▦ Dashboard Per Kelas</button><button class="nav" data-view="studentAchievementDashboard">◉ Dashboard Per Santri</button><button class="nav" data-view="notesDashboard">▤ Dashboard Catatan</button><button class="nav" data-view="input">＋ Input Hafalan</button><button class="nav" data-view="students">♙ Data Santri</button><button class="nav" data-view="progressView">▤ Progres Hafalan</button><button class="nav" data-view="history">◷ Riwayat Input</button><button class="nav" data-view="reports">▣ Laporan WhatsApp</button><button class="nav" data-view="materialAchievements">▤ Materi & Capaian Level Santri</button><button class="nav" data-view="settings">⚙ Materi & Pengaturan</button>
+<button class="nav" data-view="dashboard">▦ Dashboard</button><button class="nav" data-view="achievementDashboard">▦ Dashboard Per Kelas</button><button class="nav" data-view="studentAchievementDashboard">◉ Dashboard Per Santri</button><button class="nav" data-view="notesDashboard">▤ Dashboard Catatan</button><button class="nav active" data-view="input">＋ Input Hafalan</button><button class="nav" data-view="students">♙ Data Santri</button><button class="nav" data-view="progressView">▤ Progres Hafalan</button><button class="nav" data-view="history">◷ Riwayat Input</button><button class="nav" data-view="reports">▣ Laporan WhatsApp</button><button class="nav" data-view="materialAchievements">▤ Materi & Capaian Level Santri</button><button class="nav" data-view="settings">⚙ Materi & Pengaturan</button>
 
 <button type="button" class="nav" data-view="dataManagement">▣ Data</button>
 <div class="menu-theme-footer" id="menuThemeFooter">
@@ -545,7 +617,7 @@ pre,.reporttext{max-width:100%;overflow:auto;white-space:pre-wrap;overflow-wrap:
     <div class="form-actions"><button type="button" class="secondary" id="importCancelBtn">Tidak, Jangan Gabungkan</button><button type="button" id="importConfirmBtn">Ya, Gabungkan Data</button></div>
   </div>
 </div>
-<section class="view active" id="dashboard"><div class="stats"><div class="stat"><div class="label">Total Santri</div><div class="num" id="statStudents">0</div></div><div class="stat"><div class="label">Catatan Input</div><div class="num" id="statHistory">0</div></div><div class="stat"><div class="label">Surat Tuntas</div><div class="num" id="statDone">0</div></div><div class="stat"><div class="label">Level Tuntas</div><div class="num" id="statLevels">0</div></div></div><div class="panel"><h2>Selamat datang</h2><p class="sub">Catat hafalan satu kali, lalu hasilkan laporan personal detail, personal ringkas, atau laporan grup kelas.</p><div class="grid2"><div class="surahbox"><h3>Alur kerja</h3><p>1. Tambahkan data santri dan kelas.<br>2. Pilih materi dan masukkan progres hafalan.<br>3. Buka Laporan WhatsApp, pilih format, lalu salin teks.</p><button id="goInput">Mulai input hafalan</button></div><div class="surahbox"><h3>Status penyimpanan</h3><p><span class="statusdot"></span><strong id="storageStatus">Memeriksa penyimpanan…</strong></p><p class="small">Data disimpan pada perangkat ini menggunakan IndexedDB browser. Ekspor backup secara berkala untuk mengamankan data.</p><button class="secondary" id="goStudents">Kelola data santri</button></div></div></div><div class="panel"><h2>Input terakhir</h2><p class="sub">Aktivitas yang paling baru disimpan.</p><div id="recentList" class="empty">Belum ada riwayat input.</div></div><div class="panel"><h2>Catatan konfigurasi</h2><div class="warning">Materi Juz 30 pada contoh laporan memiliki jumlah surat yang berbeda dari dokumen materi pada beberapa level. Website menggunakan materi sesuai pilihan juz dan arah. Periksa menu Materi & Pengaturan sebelum menjadikan hasil sebagai laporan resmi.</div><p class="small">Persentase level dihitung dari jumlah surat yang ditandai selesai dibagi jumlah surat dalam level terpilih. Level 7 dan 8 menggunakan status evaluasi/ujian tersendiri.</p></div></section>
+<section class="view" id="dashboard"><div class="stats"><div class="stat"><div class="label">Total Santri</div><div class="num" id="statStudents">0</div></div><div class="stat"><div class="label">Catatan Input</div><div class="num" id="statHistory">0</div></div><div class="stat"><div class="label">Surat Tuntas</div><div class="num" id="statDone">0</div></div><div class="stat"><div class="label">Level Tuntas</div><div class="num" id="statLevels">0</div></div></div><div class="panel"><h2>Selamat datang</h2><p class="sub">Catat hafalan satu kali, lalu hasilkan laporan personal detail, personal ringkas, atau laporan grup kelas.</p><div class="grid2"><div class="surahbox"><h3>Alur kerja</h3><p>1. Tambahkan data santri dan kelas.<br>2. Pilih materi dan masukkan progres hafalan.<br>3. Buka Laporan WhatsApp, pilih format, lalu salin teks.</p><button id="goInput">Mulai input hafalan</button></div><div class="surahbox"><h3>Status penyimpanan</h3><p><span class="statusdot"></span><strong id="storageStatus">Memeriksa penyimpanan…</strong></p><p class="small">Data disimpan pada perangkat ini menggunakan IndexedDB browser. Ekspor backup secara berkala untuk mengamankan data.</p><button class="secondary" id="goStudents">Kelola data santri</button></div></div></div><div class="panel"><h2>Input terakhir</h2><p class="sub">Aktivitas yang paling baru disimpan.</p><div id="recentList" class="empty">Belum ada riwayat input.</div></div><div class="panel"><h2>Catatan konfigurasi</h2><div class="warning">Materi Juz 30 pada contoh laporan memiliki jumlah surat yang berbeda dari dokumen materi pada beberapa level. Website menggunakan materi sesuai pilihan juz dan arah. Periksa menu Materi & Pengaturan sebelum menjadikan hasil sebagai laporan resmi.</div><p class="small">Persentase level dihitung dari jumlah surat yang ditandai selesai dibagi jumlah surat dalam level terpilih. Level 7 dan 8 menggunakan status evaluasi/ujian tersendiri.</p></div></section>
 <section class="view" id="achievementDashboard">
   <div class="achievement-hero"><h2>Dashboard Per Kelas</h2><p>Pantau progres hafalan berdasarkan data tersimpan. Dashboard ini hanya membaca data dan tidak mengubah hafalan.</p>
     <div class="achievement-filters"><div class="field"><label for="achClassFilter">Filter kelas</label><select id="achClassFilter"><option value="all">Semua Kelas</option></select></div><div class="field"><label for="achJuzFilter">Filter Juz</label><select id="achJuzFilter"><option value="all">Semua Juz</option><option value="30">Juz 30</option><option value="29">Juz 29</option><option value="28">Juz 28</option><option value="27">Juz 27</option></select></div><div class="field"><label for="achStudentSearch">Cari santri</label><input id="achStudentSearch" placeholder="Ketik nama santri..." /></div></div>
@@ -592,26 +664,10 @@ pre,.reporttext{max-width:100%;overflow:auto;white-space:pre-wrap;overflow-wrap:
   <div id="notesTable" class="tablewrap"></div>
  </div>
 </section>
-<section class="view" id="input">
+<section class="view active" id="input">
 <div class="sticky-input-layout">
 
-<aside class="sticky-student-picker" id="stickyStudentPicker">
-  <div class="sticky-picker-heading">Pilih Santri</div>
-  <p class="sticky-picker-help">Cari nama langsung atau pilih kelas terlebih dahulu.</p>
-  <label class="sticky-picker-label" for="stickyStudentSearch">Pencarian Nama Cepat</label>
-  <div class="sticky-picker-search-wrap">
-    <input id="stickyStudentSearch" type="search" placeholder="Cari nama santri..." autocomplete="off" />
-    <button type="button" id="stickyStudentSearchClear" class="sticky-search-clear" aria-label="Hapus pencarian" title="Hapus pencarian" hidden>×</button>
-  </div>
-  <label class="sticky-picker-label" for="stickyStudentClass">Filter Kelas</label>
-  <select id="stickyStudentClass">
-    <option value="all">Semua Kelas</option>
-    <option>Abdurrahman</option><option>Abu Ubaidah</option><option>Zubair</option>
-    <option>Ali</option><option>Abu Bakar</option><option>Bilal</option>
-    <option>Hamzah</option><option>Fatimah</option><option>Umar</option><option>Utsman</option>
-  </select>
-  <div id="stickyStudentResults" class="sticky-student-results" aria-live="polite"></div>
-</aside>
+
 
 <aside class="input-live-report" id="inputLiveReport" aria-label="Laporan WhatsApp berdasarkan data tersimpan">
   <div class="panel">
@@ -641,7 +697,8 @@ pre,.reporttext{max-width:100%;overflow:auto;white-space:pre-wrap;overflow-wrap:
 </aside>
 
 <div class="sticky-input-main">
-<div class="panel"><h2>Input Hafalan Santri</h2><p class="sub">Masukkan data setoran atau pembaruan progres. Kolom materi dan jumlah ayat akan menyesuaikan pilihan.</p><form id="inputForm"><div class="grid2 formrow"><div class="field"><label for="inStudent">Nama santri *</label><select id="inStudent" required><option value="">Pilih santri</option></select></div><div class="field"><label for="inDate">Tanggal input *</label><input type="date" id="inDate" required></div><div class="field"><label for="inTeacher">Nama ustadz</label><input id="inTeacher" placeholder="Nama ustadz" /></div><div class="field"><label for="inJuz">Juz *</label><select id="inJuz" required><option value="30">Juz 30</option><option value="29">Juz 29</option><option value="28">Juz 28</option><option value="27">Juz 27</option></select></div><div class="field"><label for="inDirection">Arah hafalan *</label><select id="inDirection"><option value="depan">Arah Depan</option><option value="belakang">Arah Belakang</option></select></div><div class="field"><label for="inLevel">Level *</label><select id="inLevel"><option value="1">Level 1</option><option value="2">Level 2</option><option value="3">Level 3</option><option value="4">Level 4</option><option value="5">Level 5</option><option value="6">Level 6</option><option value="7">Level 7 — Evaluasi & Pertanyaan</option><option value="8">Level 8 — Ujian Tasmi’</option></select></div></div><div id="surahFields"><div class="hidden"><select id="inSurah" required></select><input id="inTotal" readonly /><input id="inStart" type="number" min="1" value="1" /><input id="inEnd" type="number" min="0" value="0" required /><select id="inStatus"><option value="auto">Otomatis berdasarkan progres</option><option value="Belum Dimulai">Belum Dimulai</option><option value="Sedang Proses Hafalan">Sedang Proses Hafalan</option><option value="Hafalan Selesai">Hafalan Selesai</option></select><input id="inScore" type="number" min="0" max="100" /></div><div class="notice" id="surahPreview">Pilih level untuk menampilkan seluruh surat.</div><div class="level-actions"><label class="all-surah-check" for="checkAllSurahs"><input type="checkbox" id="checkAllSurahs"> <span>Tandai Semua Surat Sudah Hafal</span></label></div><div id="surahCards" class="surah-cards"></div></div><div id="evalFields" class="hidden"><div class="grid2 formrow"><div class="field"><label for="evalStatus">Status evaluasi/ujian *</label><select id="evalStatus"><option value="Belum Dimulai">Belum Dimulai</option><option value="Sedang Proses">Sedang Proses</option><option value="Selesai">Selesai</option></select></div><div class="field"><label for="evalScore">Nilai/persentase (opsional)</label><input id="evalScore" type="number" min="0" max="100" placeholder="0–100" /></div></div></div><div class="field formrow"><label for="inNotes">Catatan ustadz / catatan evaluasi</label><textarea id="inNotes" placeholder="Catatan perkembangan, kelancaran, evaluasi, atau tasmi’"></textarea></div><div class="form-actions"><button type="submit">Simpan Input</button><button type="button" class="secondary" id="resetActiveLevel">Kosongkan Form Level Aktif</button>
+<!-- Panel pencarian sticky dihapus sesuai permintaan. -->
+<div class="panel"><h2>Input Hafalan Santri</h2><p class="sub">Masukkan data setoran atau pembaruan progres. Kolom materi dan jumlah ayat akan menyesuaikan pilihan.</p><form id="inputForm"><div class="grid2 formrow"><div class="field"><label for="inStudentSearch">Nama santri *</label><div class="input-student-autocomplete" id="inStudentAutocomplete"><input id="inStudentSearch" type="text" placeholder="Ketik di sini..." autocomplete="off" aria-autocomplete="list" aria-controls="inStudentSuggestions" aria-expanded="false" required><div id="inStudentSuggestions" class="student-autocomplete-suggestions" role="listbox" hidden></div><select id="inStudent" required class="student-autocomplete-source"><option value="">Pilih santri</option></select></div></div><div class="field"><label for="inDateDisplay">Tanggal input *</label><input type="text" id="inDateDisplay" class="date-display-input" value="" placeholder="Pilih tanggal" readonly required aria-label="Tanggal input, tekan untuk memilih tanggal"><input type="date" id="inDate" class="date-native-hidden" tabindex="-1" aria-hidden="true"></div><div class="field"><label for="inTeacher">Nama ustadz</label><input id="inTeacher" placeholder="Nama ustadz" /></div><div class="field"><label for="inJuz">Juz *</label><select id="inJuz" required><option value="30">Juz 30</option><option value="29">Juz 29</option><option value="28">Juz 28</option><option value="27">Juz 27</option></select></div><div class="field"><label for="inDirection">Arah hafalan *</label><select id="inDirection"><option value="depan">Arah Depan</option><option value="belakang">Arah Belakang</option></select></div><div class="field"><label for="inLevel">Level *</label><select id="inLevel"><option value="1">Level 1</option><option value="2">Level 2</option><option value="3">Level 3</option><option value="4">Level 4</option><option value="5">Level 5</option><option value="6">Level 6</option><option value="7">Level 7 — Evaluasi & Pertanyaan</option><option value="8">Level 8 — Ujian Tasmi’</option></select></div></div><div id="surahFields"><div class="hidden"><select id="inSurah" required></select><input id="inTotal" readonly /><input id="inStart" type="number" min="1" value="1" /><input id="inEnd" type="number" min="0" value="0" required /><select id="inStatus"><option value="auto">Otomatis berdasarkan progres</option><option value="Belum Dimulai">Belum Dimulai</option><option value="Sedang Proses Hafalan">Sedang Proses Hafalan</option><option value="Hafalan Selesai">Hafalan Selesai</option></select><input id="inScore" type="number" min="0" max="100" /></div><div class="notice" id="surahPreview">Pilih level untuk menampilkan seluruh surat.</div><div class="level-actions"><label class="all-surah-check" for="checkAllSurahs"><input type="checkbox" id="checkAllSurahs"> <span>Tandai Semua Surat Sudah Hafal</span></label></div><div id="surahCards" class="surah-cards"></div></div><div id="evalFields" class="hidden"><div class="grid2 formrow"><div class="field"><label for="evalStatus">Status evaluasi/ujian *</label><select id="evalStatus"><option value="Belum Dimulai">Belum Dimulai</option><option value="Sedang Proses">Sedang Proses</option><option value="Selesai">Selesai</option></select></div><div class="field"><label for="evalScore">Nilai/persentase (opsional)</label><input id="evalScore" type="number" min="0" max="100" placeholder="0–100" /></div></div></div><div class="field formrow"><label for="inNotes">Catatan ustadz / catatan evaluasi</label><textarea id="inNotes" placeholder="Catatan perkembangan, kelancaran, evaluasi, atau tasmi’"></textarea></div><div class="form-actions"><button type="submit">Simpan Input</button><button type="button" class="secondary" id="resetActiveLevel">Kosongkan Form Level Aktif</button>
 <button type="button" class="warning-button" id="resetLevels1to8">Reset Form Level 1–8</button>
 <button type="button" class="danger-button" id="resetAllJuzForms">Reset Semua Juz</button><span class="small" id="inputMessage"></span><span class="small" id="inputDraftStatus" aria-live="polite">Draf otomatis per santri aktif.</span></div>
 <details class="save-help collapsible-help" id="saveInputHelp">
@@ -694,6 +751,9 @@ const DB_NAME='rq_hafalan_whatsapp_v1', DB_VERSION=1;
 let db=null, students=[], history=[], progress={}, settings={institution:'Rumah Quran Al-Khansa'}, activeReport='detail';
 const $=id=>document.getElementById(id);
 const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+function formatInputDateDisplay(iso){if(!iso)return '';const parts=String(iso).split('-').map(Number);if(parts.length!==3||!parts.every(Number.isFinite))return '';const d=new Date(parts[0],parts[1]-1,parts[2]);if(Number.isNaN(d.getTime()))return '';return new Intl.DateTimeFormat('id-ID',{weekday:'long',day:'numeric',month:'short',year:'2-digit'}).format(d).replace(/\./g,'');}
+function syncInputDateDisplay(){const date=$('inDate'),display=$('inDateDisplay');if(date&&display)display.value=formatInputDateDisplay(date.value);}
+function openInputDatePicker(){const date=$('inDate');if(!date)return;try{if(typeof date.showPicker==='function')date.showPicker();else{date.focus();date.click();}}catch(e){date.focus();date.click();}}
 function uid(){return 'id-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,9)}
 function openDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open(DB_NAME,DB_VERSION);req.onupgradeneeded=()=>{const d=req.result;['students','history','progress','settings'].forEach(n=>{if(!d.objectStoreNames.contains(n))d.createObjectStore(n,{keyPath:n==='settings'?'key':'id'})})};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
 function storeAll(name,mode='readonly'){return db.transaction(name,mode).objectStore(name)}
@@ -975,7 +1035,7 @@ function resetFormForStudentWithoutDraft(){
  const form=$('inputForm');if(!form)return;
  draftRestoreInProgress=true;
  try{
-  if($('inDate'))$('inDate').value=today();
+  if($('inDate'))$('inDate').value=today();syncInputDateDisplay();
   if($('inJuz'))$('inJuz').value='30';
   if($('inDirection'))$('inDirection').value='depan';
   if($('inLevel'))$('inLevel').value='1';
@@ -1013,6 +1073,7 @@ async function restoreInputDraft(studentId){
   const byId=new Map(draft.fields.filter(f=>!f.key.startsWith('card:')&&!f.key.startsWith('field:')).map(f=>[f.key,f]));
   byId.forEach((f,id)=>{const el=$(id);if(el){if(f.type==='checkbox'||f.type==='radio')el.checked=!!f.checked;else if(f.value!==undefined)el.value=f.value}});
   if(typeof renderSurahCards==='function')renderSurahCards();
+  syncInputDateDisplay();
   const cards=draft.fields.filter(f=>f.key.startsWith('card:'));
   cards.forEach(f=>{const m=f.key.match(/^card:(\d+):(start|end|all)$/);if(!m)return;const card=$('surahCards')?.querySelector(`[data-index="${m[1]}"]`);if(!card)return;const el=m[2]==='start'?card.querySelector('[data-start]'):m[2]==='end'?card.querySelector('[data-end]'):card.querySelector('[data-all-ayat]');if(!el)return;if(m[2]==='all')el.checked=!!f.checked;else el.value=f.value??''});
   if(typeof updateSurahFields==='function')updateSurahFields();
@@ -1073,7 +1134,7 @@ function enableInputConfirmations(){
 // Events
 document.querySelectorAll('.nav[data-view]').forEach(b=>b.addEventListener('click',()=>showView(b.dataset.view)));
 // Tombol submenu Data bukan navigasi halaman, sehingga tidak boleh memanggil showView(undefined).
-$('goInput').onclick=()=>showView('input');$('goStudents').onclick=()=>showView('students');$('studentForm').addEventListener('submit',async e=>{e.preventDefault();const name=$('studentName').value.trim(),className=$('studentClass').value.trim();if(!name||!className)return;if(students.some(s=>s.name.toLowerCase()===name.toLowerCase()&&s.className.toLowerCase()===className.toLowerCase())){alert('Santri dengan nama dan kelas tersebut sudah ada.');return}await put('students',{id:uid(),name,className,guardian:$('studentGuardian').value.trim(),createdAt:new Date().toISOString()});e.target.reset();await refreshAll()});$('studentSearch').addEventListener('input',renderStudents);['inJuz','inDirection','inLevel'].forEach(id=>$(id).addEventListener('change',()=>{updateSurahOptions();if($('examLevelSelect')&&id==='inLevel')$('examLevelSelect').value=$('inLevel').value;if(typeof renderExamStatusControl==='function')renderExamStatusControl()}));$('inSurah').addEventListener('change',updateSurahFields);$('inStudent').addEventListener('change',()=>{syncInputTeacherFromSelectedStudent();selectStudentForAllPanels($('inStudent').value);if(typeof renderExamStatusControl==='function')renderExamStatusControl()});['inJuz','inDirection'].forEach(id=>$(id).addEventListener('change',()=>{setInputJuzDirection($('inJuz').value,$('inDirection').value)}));$('inputReportStudent').addEventListener('change',async()=>{const id=$('inputReportStudent').value;if(String(id)!==String(activeDraftStudentId||'')){clearTimeout(draftSaveTimer);if(activeDraftStudentId)await persistInputDraft(activeDraftStudentId);activeDraftStudentId=id;selectStudentForAllPanels(id);await restoreInputDraft(id)}else selectStudentForAllPanels(id)});$('inputReportJuz').addEventListener('change',()=>setInputJuzDirection($('inputReportJuz').value,$('inputReportDirection').value));$('inputReportDirection').addEventListener('change',()=>setInputJuzDirection($('inputReportJuz').value,$('inputReportDirection').value));$('reportStudent').addEventListener('change',async()=>{const id=$('reportStudent').value;if(String(id)!==String(activeDraftStudentId||'')){clearTimeout(draftSaveTimer);if(activeDraftStudentId)await persistInputDraft(activeDraftStudentId);activeDraftStudentId=id;selectStudentForAllPanels(id);await restoreInputDraft(id)}else selectStudentForAllPanels(id)});$('reportJuz').addEventListener('change',()=>setInputJuzDirection($('reportJuz').value,$('reportDirection').value));$('reportDirection').addEventListener('change',()=>setInputJuzDirection($('reportJuz').value,$('reportDirection').value));document.querySelectorAll('[data-input-report]').forEach(b=>b.addEventListener('click',()=>{activeInputReport=b.dataset.inputReport;activeReport=activeInputReport;renderInputLiveReport();generateReport()}));let inputReportToastTimer=null;function showInputReportToast(message){const toast=$('inputReportToast');if(!toast)return;toast.textContent=message;toast.classList.add('show');clearTimeout(inputReportToastTimer);inputReportToastTimer=setTimeout(()=>toast.classList.remove('show'),2000)}async function copyInputReportText(){const output=$('inputReportOutput'),value=output?.value||'';if(!value.trim()){showInputReportToast('Belum ada laporan untuk disalin.');return}try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(value)}else{throw new Error('Clipboard API tidak tersedia')}}catch(e){output.focus();output.select();let ok=false;try{ok=document.execCommand('copy')}catch(err){}if(!ok){showInputReportToast('Gagal menyalin. Silakan salin teks secara manual.');return}}showInputReportToast('Laporan berhasil disalin.')} $('inputReportCopy').addEventListener('click',copyInputReportText);
+$('goInput').onclick=()=>showView('input');$('goStudents').onclick=()=>showView('students');$('studentForm').addEventListener('submit',async e=>{e.preventDefault();const name=$('studentName').value.trim(),className=$('studentClass').value.trim();if(!name||!className)return;if(students.some(s=>s.name.toLowerCase()===name.toLowerCase()&&s.className.toLowerCase()===className.toLowerCase())){alert('Santri dengan nama dan kelas tersebut sudah ada.');return}await put('students',{id:uid(),name,className,guardian:$('studentGuardian').value.trim(),createdAt:new Date().toISOString()});e.target.reset();await refreshAll()});$('studentSearch').addEventListener('input',renderStudents);['inJuz','inDirection','inLevel'].forEach(id=>$(id).addEventListener('change',()=>{updateSurahOptions();if($('examLevelSelect')&&id==='inLevel')$('examLevelSelect').value=$('inLevel').value;if(typeof renderExamStatusControl==='function')renderExamStatusControl()}));$('inSurah').addEventListener('change',updateSurahFields);$('inDateDisplay').addEventListener('click',openInputDatePicker);$('inDateDisplay').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openInputDatePicker()}});$('inDate').addEventListener('change',()=>{syncInputDateDisplay();queueInputDraftSave()});$('inStudent').addEventListener('change',()=>{syncInputTeacherFromSelectedStudent();selectStudentForAllPanels($('inStudent').value);if(typeof renderExamStatusControl==='function')renderExamStatusControl()});['inJuz','inDirection'].forEach(id=>$(id).addEventListener('change',()=>{setInputJuzDirection($('inJuz').value,$('inDirection').value)}));$('inputReportStudent').addEventListener('change',async()=>{const id=$('inputReportStudent').value;if(String(id)!==String(activeDraftStudentId||'')){clearTimeout(draftSaveTimer);if(activeDraftStudentId)await persistInputDraft(activeDraftStudentId);activeDraftStudentId=id;selectStudentForAllPanels(id);await restoreInputDraft(id)}else selectStudentForAllPanels(id)});$('inputReportJuz').addEventListener('change',()=>setInputJuzDirection($('inputReportJuz').value,$('inputReportDirection').value));$('inputReportDirection').addEventListener('change',()=>setInputJuzDirection($('inputReportJuz').value,$('inputReportDirection').value));$('reportStudent').addEventListener('change',async()=>{const id=$('reportStudent').value;if(String(id)!==String(activeDraftStudentId||'')){clearTimeout(draftSaveTimer);if(activeDraftStudentId)await persistInputDraft(activeDraftStudentId);activeDraftStudentId=id;selectStudentForAllPanels(id);await restoreInputDraft(id)}else selectStudentForAllPanels(id)});$('reportJuz').addEventListener('change',()=>setInputJuzDirection($('reportJuz').value,$('reportDirection').value));$('reportDirection').addEventListener('change',()=>setInputJuzDirection($('reportJuz').value,$('reportDirection').value));document.querySelectorAll('[data-input-report]').forEach(b=>b.addEventListener('click',()=>{activeInputReport=b.dataset.inputReport;activeReport=activeInputReport;renderInputLiveReport();generateReport()}));let inputReportToastTimer=null;function showInputReportToast(message){const toast=$('inputReportToast');if(!toast)return;toast.textContent=message;toast.classList.add('show');clearTimeout(inputReportToastTimer);inputReportToastTimer=setTimeout(()=>toast.classList.remove('show'),2000)}async function copyInputReportText(){const output=$('inputReportOutput'),value=output?.value||'';if(!value.trim()){showInputReportToast('Belum ada laporan untuk disalin.');return}try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(value)}else{throw new Error('Clipboard API tidak tersedia')}}catch(e){output.focus();output.select();let ok=false;try{ok=document.execCommand('copy')}catch(err){}if(!ok){showInputReportToast('Gagal menyalin. Silakan salin teks secara manual.');return}}showInputReportToast('Laporan berhasil disalin.')} $('inputReportCopy').addEventListener('click',copyInputReportText);
 let inputReportFontSize=13;try{const savedSize=Number(localStorage.getItem('rq_input_report_font_size'));if(savedSize>=10&&savedSize<=20)inputReportFontSize=savedSize}catch(e){}function applyInputReportFontSize(){const output=$('inputReportOutput'),label=$('inputReportFontSize');if(output)output.style.setProperty('--input-report-font-size',inputReportFontSize+'px');if(output)output.style.fontSize=inputReportFontSize+'px';if(label)label.textContent=inputReportFontSize+' px';try{localStorage.setItem('rq_input_report_font_size',String(inputReportFontSize))}catch(e){}}$('inputReportFontDown').addEventListener('click',()=>{inputReportFontSize=Math.max(10,inputReportFontSize-1);applyInputReportFontSize()});$('inputReportFontUp').addEventListener('click',()=>{inputReportFontSize=Math.min(20,inputReportFontSize+1);applyInputReportFontSize()});applyInputReportFontSize();$('inEnd').addEventListener('input',()=>{const total=+$('inTotal').value,end=+$('inEnd').value;$('surahPreview').innerHTML=`Progres yang akan disimpan: ${Math.min(total,Math.max(0,end))}/${total} ayat (${total?Math.round(Math.min(total,Math.max(0,end))/total*100):0}%).`});$('inputForm').addEventListener('submit',async e=>{e.preventDefault();try{if(+$('inLevel').value<=6){await saveCurrentLevel(false);return}const st=selectedStudent();if(!st){$('inputMessage').textContent='Pilih santri terlebih dahulu.';return}const juz=$('inJuz').value,dir=$('inDirection').value,level=+$('inLevel').value,date=$('inDate').value||today(),teacher=$('inTeacher').value.trim(),notes=$('inNotes').value.trim(),saveIso=new Date().toISOString();let rec={id:uid(),studentId:st.id,studentName:st.name,className:st.className,date,teacher,juz,juzName:'Juz '+juz,direction:dir,level,notes,createdAt:saveIso};let pkey;if(level<=6){const arr=material(juz,dir,level),s=arr[+$('inSurah').value];if(!s){alert('Materi surat belum tersedia.');return}const start=+$('inStart').value,end=+$('inEnd').value;if(start<1||start>s.total||end<0||end>s.total||end>0&&end<start){alert('Rentang ayat tidak valid. Periksa ayat awal, ayat akhir, dan jumlah ayat surat.');return}const old=pget(st.id,juz,dir,level,s.name);const status=resolvedStatus(end,s.total,$('inStatus').value);pkey=keyProgress(st.id,juz,dir,level,s.name);const newp={id:pkey,key:pkey,studentId:st.id,studentName:st.name,juz,dir,level,surahName:s.name,arabic:s.arabic,total:s.total,start,end,status,score:$('inScore').value,createdAt:old.createdAt||saveIso,updatedAt:saveIso};await put('progress',newp);Object.assign(rec,{surahName:s.name,arabic:s.arabic,total:s.total,start,end,status,score:$('inScore').value});}else{const status=$('evalStatus').value,score=$('evalScore').value,special=level===7?'__EVALUASI__':'__TASMI__';pkey=keyProgress(st.id,juz,dir,level,special);const oldEval=progress[pkey]||{},newp={id:pkey,key:pkey,studentId:st.id,studentName:st.name,juz,dir,level,surahName:special,status,score:score===''?'':Number(score),notes,createdAt:oldEval.createdAt||saveIso,updatedAt:saveIso};await put('progress',newp);Object.assign(rec,{activity:level===7?'Evaluasi & Pertanyaan':'Ujian Tasmi’',status,score:score===''?'':Number(score)});}await put('history',rec);$('inputMessage').textContent='Input tersimpan.';await refreshAll();generateReport();renderInputLiveReport();showSaveSuccessToast()}catch(err){console.error('Gagal menyimpan input hafalan:',err);$('inputMessage').textContent='Penyimpanan gagal. Isian formulir tetap tersedia.';showSaveFailureToast('Data belum berhasil disimpan. Isian tetap tersedia; periksa penyimpanan lalu coba kembali.')}});
 document.querySelectorAll('[data-report]').forEach(b=>b.onclick=()=>{activeReport=b.dataset.report;activeInputReport=activeReport;document.querySelectorAll('[data-report]').forEach(x=>x.classList.toggle('active',x===b));syncReportNotesToggle();renderInputLiveReport();generateReport()});['reportStudent','reportJuz','reportDirection','reportClass'].forEach(id=>$(id).addEventListener('change',()=>{if(id==='reportStudent')selectStudentForAllPanels($('reportStudent').value);else if(id==='reportJuz'||id==='reportDirection')setInputJuzDirection($('reportJuz').value,$('reportDirection').value);else{generateReport();renderInputLiveReport()}}));function syncReportNotesToggle(){const wrap=$('reportIncludeNotesWrap'),scoreWrap=$('reportIncludeScoresWrap');if(wrap)wrap.classList.toggle('hidden',activeReport==='grup');if(scoreWrap)scoreWrap.classList.toggle('hidden',activeReport==='grup');const cb=$('reportIncludeNotes'),sc=$('reportIncludeScores');if(cb)cb.disabled=activeReport==='grup';if(sc)sc.disabled=activeReport==='grup'}$('refreshReport').onclick=generateReport;$('reportIncludeNotes').addEventListener('change',generateReport);$('reportIncludeScores')?.addEventListener('change',generateReport);$('inputReportIncludeNotes').addEventListener('change',renderInputLiveReport);$('inputReportIncludeScores')?.addEventListener('change',renderInputLiveReport);$('copyReport').onclick=async()=>{try{await navigator.clipboard.writeText($('reportOutput').value);$('copyMessage').textContent='Laporan berhasil disalin.'}catch(e){$('reportOutput').select();document.execCommand('copy');$('copyMessage').textContent='Coba salin manual jika browser menolak akses clipboard.'}};['progStudent','progJuz','progDirection'].forEach(id=>$(id).addEventListener('change',renderProgress));['historySearch','historyJuz'].forEach(id=>$(id).addEventListener(id==='historySearch'?'input':'change',renderHistory));['settingsJuz','settingsDirection','settingsLevel'].forEach(id=>$(id).addEventListener('change',renderMaterials));$('saveSettings').onclick=async()=>{settings.institution=$('institutionName').value.trim()||'Rumah Quran Al-Khansa';await put('settings',{key:'institution',value:settings.institution});$('settingsMessage').textContent='Preferensi tersimpan.';generateReport()};$('maCloseAll').onclick=()=>maSetAll('close');$('maOpenMaterials').onclick=()=>maSetAll('materials');$('maOpenAll').onclick=()=>maSetAll('all');$('maDownloadCsv').onclick=maDownloadCSV;syncReportNotesToggle();
 $('themeBtn').onclick=()=>{const dark=document.documentElement.dataset.theme==='dark';document.documentElement.dataset.theme=dark?'light':'dark';$('themeBtn').textContent=dark?'☾ Mode malam':'☀ Mode terang';localStorage.setItem('rq_whatsapp_theme',dark?'light':'dark')};$('exportBtn').onclick=async()=>{try{const payload={schemaVersion:1,exportedAt:new Date().toISOString(),students:await getAll('students'),history:await getAll('history'),progress:await getAll('progress'),settings:await getAll('settings')};const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=`backup-hafalan-${today()}.json`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);alert('Ekspor backup JSON berhasil. Simpan file di tempat yang aman.')}catch(err){alert('Ekspor gagal: '+(err?.message||err))}};let rqPendingImport=null;
@@ -1342,10 +1403,14 @@ async function init(){
       $('themeBtn').textContent='☀ Mode terang';
     }
     $('inDate').value=today();
+    syncInputDateDisplay();
     await refreshAll();
     updateSurahOptions();
     activeDraftStudentId=$('inStudent')?.value||'';
     if(activeDraftStudentId)await restoreInputDraft(activeDraftStudentId);
+    // Tanggal input selalu dimulai dari tanggal hari ini saat aplikasi dibuka.
+    if($('inDate'))$('inDate').value=today();
+    syncInputDateDisplay();
   } catch(e) {
     console.error('Gagal memuat Monitoring Hafalan Santri:',e);
     const status=$('storageStatus');
@@ -1529,4 +1594,79 @@ if($('examLevelSelect')&&$('inLevel'))$('examLevelSelect').value=$('inLevel').va
 }
 </style>
 
+
+<style id="formatted-input-date">
+.date-display-input{cursor:pointer!important;background-color:var(--input-bg, var(--panel))!important}
+.date-display-input:focus{outline:2px solid var(--accent, #168653)!important;outline-offset:2px}
+.date-native-hidden{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important;opacity:0!important;pointer-events:none!important}
+</style>
+
+<style id="input-student-autocomplete-style">
+.input-student-autocomplete{position:relative;width:100%;min-width:0}
+.input-student-autocomplete #inStudentSearch{width:100%;box-sizing:border-box}
+.student-autocomplete-source{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+.student-autocomplete-suggestions{position:absolute;z-index:1000;top:calc(100% + 5px);left:0;right:0;max-height:210px;overflow-y:auto;background:var(--panel,#172033);border:1px solid var(--line,#475569);border-radius:10px;box-shadow:0 10px 24px #0005;padding:5px}
+.student-autocomplete-suggestions[hidden]{display:none!important}
+.student-autocomplete-option{display:block;width:100%;padding:10px;text-align:left;border:0;border-radius:7px;background:transparent;color:var(--text,#fff);cursor:pointer;font:inherit}
+.student-autocomplete-option:hover,.student-autocomplete-option:focus{background:var(--accent-soft,#245047);outline:none}
+.student-autocomplete-option small{display:block;color:var(--muted,#aab6c8);margin-top:2px}
+.student-autocomplete-empty{padding:10px;color:var(--muted,#aab6c8);font-size:13px}
+</style>
+
+<script id="input-student-autocomplete-script">
+(()=>{
+ const input=document.getElementById('inStudentSearch'), select=document.getElementById('inStudent'), list=document.getElementById('inStudentSuggestions');
+ if(!input||!select||!list)return;
+ const escHtml=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const close=()=>{list.hidden=true;input.setAttribute('aria-expanded','false')};
+ const open=()=>{list.hidden=false;input.setAttribute('aria-expanded','true')};
+ const syncLabel=()=>{const o=select.options[select.selectedIndex];input.value=select.value&&o?o.textContent.split(' — ')[0]:''};
+ const search=()=>{
+  const q=input.value.trim().toLocaleLowerCase('id-ID'); list.innerHTML='';
+  if(!q){close();return}
+  const options=[...select.options].filter(o=>o.value).map(o=>({id:o.value,label:o.textContent, name:o.textContent.split(' — ')[0], cls:o.textContent.split(' — ').slice(1).join(' — ')}));
+  const matches=options.map(x=>({...x, n:x.name.toLocaleLowerCase('id-ID')})).filter(x=>x.n.includes(q)).sort((a,b)=>{
+   const ap=a.n.startsWith(q)?0:1,bp=b.n.startsWith(q)?0:1;return ap-bp||a.name.localeCompare(b.name,'id');
+  }).slice(0,3);
+  if(!matches.length){list.innerHTML='<div class="student-autocomplete-empty">Nama santri tidak ditemukan.</div>';open();return}
+  list.innerHTML=matches.map(x=>`<button type="button" class="student-autocomplete-option" role="option" data-student-id="${escHtml(x.id)}">${escHtml(x.name)}<small>${escHtml(x.cls)}</small></button>`).join('');open();
+ };
+ list.addEventListener('click',e=>{const b=e.target.closest('[data-student-id]');if(!b)return;select.value=b.dataset.studentId;select.dispatchEvent(new Event('change',{bubbles:true}));syncLabel();close();});
+ input.addEventListener('input',()=>{select.value='';search()});
+ input.addEventListener('focus',()=>{if(input.value.trim())search()});
+ input.addEventListener('keydown',e=>{if(e.key==='Escape')close();if(e.key==='ArrowDown'&&!list.hidden){e.preventDefault();list.querySelector('button')?.focus()}});
+ list.addEventListener('keydown',e=>{if(e.key==='Escape'){close();input.focus()}});
+ document.addEventListener('click',e=>{if(!e.target.closest('#inStudentAutocomplete'))close()});
+ select.addEventListener('change',syncLabel);
+ const originalUpdate=window.updateStudentOptions;
+ if(typeof originalUpdate==='function'){window.updateStudentOptions=function(){originalUpdate();syncLabel()}}
+ syncLabel();
+})();
+</script>
+
+<style id="manual-field-clear-controls">
+.manual-clear-wrap{position:relative!important;display:block!important;width:100%;min-width:0}
+.manual-clear-wrap>input,.manual-clear-wrap>textarea{width:100%;padding-right:42px!important}
+.manual-field-clear{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:28px;height:28px;min-width:28px;padding:0!important;border:0!important;border-radius:50%!important;background:transparent!important;color:var(--muted,#94a3b8)!important;font-size:22px!important;font-weight:500!important;line-height:1!important;display:grid;place-items:center;box-shadow:none!important;z-index:2}
+.manual-clear-wrap:has(textarea) .manual-field-clear{top:10px;transform:none}
+.manual-field-clear:hover{background:var(--green2)!important;color:var(--text)!important}
+.manual-field-clear[hidden]{display:none!important}
+</style>
+<script id="manual-field-clear-controls">
+(()=>{
+ const excluded=new Set(['inTeacher','teacherSearch','inTeacherSearch']);
+ const selector='input:not([type]),input[type="text"],input[type="search"],input[type="number"],input[type="date"],input[type="email"],input[type="tel"],input[type="url"],textarea';
+ document.querySelectorAll(selector).forEach(field=>{
+  if(excluded.has(field.id)||field.readOnly||field.disabled||field.type==='hidden'||field.closest('.manual-clear-wrap'))return;
+  const wrap=document.createElement('span');wrap.className='manual-clear-wrap';
+  field.parentNode.insertBefore(wrap,field);wrap.appendChild(field);
+  const clear=document.createElement('button');clear.type='button';clear.className='manual-field-clear';clear.textContent='×';clear.title='Hapus isi kolom';clear.setAttribute('aria-label','Hapus isi kolom');clear.hidden=!field.value;wrap.appendChild(clear);
+  const update=()=>{clear.hidden=!field.value};
+  field.addEventListener('input',update);field.addEventListener('change',update);
+  clear.addEventListener('click',()=>{
+   field.value='';field.dispatchEvent(new Event('input',{bubbles:true}));field.dispatchEvent(new Event('change',{bubbles:true}));field.focus();update();
+  });
+ });
+})();
+</script>
 </body></html>
