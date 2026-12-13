@@ -915,6 +915,7 @@ function showView(name){const target=document.getElementById(String(name||''));i
  }
 }if(name==='reports')generateReport();if(name==='achievementDashboard')renderAchievementDashboard();if(name==='studentAchievementDashboard')renderStudentAchievementDashboard();if(name==='notesDashboard')renderNotesDashboard();if(name==='progressView')renderProgress();if(name==='history')renderHistory();if(name==='students')renderStudents();if(name==='settings')renderMaterials();if(name==='materialAchievements')renderMaterialAchievements();return true;}
 window.__rqGetStudents=()=>students;
+window.__rqGetBuiltinStudents=()=>BUILTIN_STUDENTS;
 function updateStudentOptions(){const opts=students.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(s=>`<option value="${esc(s.id)}">${esc(s.name)} — ${esc(s.className)}</option>`).join('');['inStudent','reportStudent','progStudent','inputReportStudent'].forEach(id=>{const el=$(id);if(!el)return;const old=el.value;el.innerHTML=(id==='progStudent'?'<option value="all">Semua santri</option>':'<option value="">Pilih santri</option>')+opts;if([...el.options].some(o=>o.value===old))el.value=old});const classes=[...new Set(students.map(s=>s.className).filter(Boolean))].sort();const old=$('reportClass').value;$('reportClass').innerHTML='<option value="">Pilih kelas</option>'+classes.map(c=>`<option>${esc(c)}</option>`).join('');if(classes.includes(old))$('reportClass').value=old}
 function updateSurahOptions(){const juz=$('inJuz').value,dir=$('inDirection').value,level=+$('inLevel').value,isNormal=level<=6;$('surahFields').classList.toggle('hidden',!isNormal);$('evalFields').classList.toggle('hidden',isNormal);$('inSurah').required=false;$('inEnd').required=false;/* Tombol lama completeLevelBtn dan saveLevelBtn sengaja dihapus dari UI; jangan akses elemen yang sudah tidak ada. */if(!isNormal){$('inSurah').innerHTML='';$('inTotal').value='';$('surahCards').innerHTML='';$('surahPreview').textContent=level===7?'Level 7: Evaluasi dan pertanyaan seputar hafalan.':'Level 8: Ujian tasmi’ seluruh surat pada juz yang dipilih.';return}const arr=material(juz,dir,level);$('inSurah').innerHTML=arr.map((s,i)=>`<option value="${i}">${esc(s.name)}</option>`).join('');renderSurahCards();updateSurahFields()}
 function renderSurahCards(){const level=+$('inLevel').value;if(level>6)return;const arr=material($('inJuz').value,$('inDirection').value,level),st=selectedStudent();if(!arr.length){$('surahCards').innerHTML='<div class="empty">Materi belum tersedia pada kombinasi ini.</div>';return}$('surahCards').innerHTML=arr.map((s,i)=>{const marker=st&&window.__rqFormResetKey?window.__rqFormResetKey(st.id,$('inJuz').value,$('inDirection').value,level):'';const cleared=!!(marker&&window.__rqFormResetMarkers&&window.__rqFormResetMarkers.has(marker));const p=st&&!cleared?pget(st.id,$('inJuz').value,$('inDirection').value,level,s.name):{end:0,start:1,status:'Belum Dimulai'};const end=Math.max(0,Math.min(s.total,Number(p.end)||0)),done=p.status==='Hafalan Selesai'||end>=s.total,pct=Math.round(end/s.total*100);return `<article class="surah-card ${done?'done':''}" data-index="${i}"><h3>${esc(s.name)}</h3><div class="surah-arabic">${esc(s.arabic)}</div><div class="small">Jumlah ayat: ${s.total} ayat</div><div class="grid2"><div class="field"><label>Ayat awal setoran</label><input type="number" min="1" max="${s.total}" data-start value="${Math.max(1,Math.min(s.total,Number(p.start)||1))}"></div><div class="field"><label>Ayat terakhir yang dicapai</label><input type="number" min="0" max="${s.total}" data-end value="${end}"></div></div><div class="progress-meta" data-progress-text>Progres: ${end}/${s.total} ayat (${pct}%) · ${esc(done?'Hafalan Selesai':end?'Sedang Proses Hafalan':'Belum Dimulai')}</div><div class="progress"><span data-progress-bar style="width:${pct}%"></span></div><label class="all-ayat-check" style="display:flex;align-items:center;gap:8px;margin:10px 0;font-weight:700"><input type="checkbox" data-all-ayat ${done?'checked':''} style="width:18px;height:18px;accent-color:var(--green)"><span>Tandai semua ayat (sementara)</span></label></article>`}).join('');function updateCardProgress(card,s){const endInput=card.querySelector('[data-end]');let end=Math.max(0,Math.min(s.total,Number(endInput.value)||0));const pct=Math.round(end/s.total*100),status=end>=s.total?'Hafalan Selesai':end>0?'Sedang Proses Hafalan':'Belum Dimulai';card.querySelector('[data-progress-text]').textContent=`Progres: ${end}/${s.total} ayat (${pct}%) · ${status}`;card.querySelector('[data-progress-bar]').style.width=pct+'%';card.classList.toggle('done',end>=s.total);const all=card.querySelector('[data-all-ayat]');if(all)all.checked=end>=s.total;} $('surahCards').querySelectorAll('[data-end],[data-start]').forEach(inp=>inp.addEventListener('input',()=>{const card=inp.closest('.surah-card'),i=+card.dataset.index,s=arr[i];updateCardProgress(card,s)}));$('surahCards').querySelectorAll('[data-all-ayat]').forEach(check=>check.addEventListener('change',()=>{const card=check.closest('.surah-card'),s=arr[+card.dataset.index],endInput=card.querySelector('[data-end]');endInput.value=check.checked?String(s.total):'0';updateCardProgress(card,s)}));const allCheck=$('checkAllSurahs');if(allCheck){allCheck.checked=false;allCheck.onchange=()=>{ $('surahCards').querySelectorAll('.surah-card').forEach(card=>{const check=card.querySelector('[data-all-ayat]');if(check){check.checked=allCheck.checked;check.dispatchEvent(new Event('change',{bubbles:true}));}});};} }
@@ -923,20 +924,6 @@ async function saveCurrentLevel(markAll=false){const st=selectedStudent();if(!st
 function resolvedStatus(end,total,choice){if(choice&&choice!=='auto')return choice;if(end<=0)return 'Belum Dimulai';if(end>=total)return 'Hafalan Selesai';return 'Sedang Proses Hafalan'}
 async function refreshAll(){
  students=await getAll('students');
- // Defensive repair: make sure the 42 built-in Ustadz Sidik santri are available
- // to every selector/search surface even if an older database had ID collisions.
- const normalizeStudentName=v=>String(v||'').trim().replace(/\s+/g,' ').toLocaleLowerCase('id-ID');
- const knownStudentNames=new Set(students.map(st=>normalizeStudentName(st.name)));
- for(const builtin of (typeof BUILTIN_STUDENTS!=='undefined'?BUILTIN_STUDENTS:[])){
-  if(!knownStudentNames.has(normalizeStudentName(builtin.name))){
-   let id=String(builtin.id),n=1;
-   while(students.some(st=>String(st.id)===id))id=String(builtin.id)+'-seed-'+n++;
-   const repaired={...builtin,id};
-   await put('students',repaired);
-   students.push(repaired);
-   knownStudentNames.add(normalizeStudentName(repaired.name));
-  }
- }
  history=await getAll('history');const allp=await getAll('progress');progress={};allp.forEach(p=>progress[p.key]=p);const allset=await getAll('settings');allset.forEach(s=>settings[s.key]=s.value);updateStudentOptions();syncInputReportControlsFromInput();renderDashboard();renderAchievementDashboard();renderStudentAchievementDashboard();renderNotesDashboard();renderStudents();renderHistory();renderProgress();renderMaterials();if(typeof renderTasmiPhotos==='function')renderTasmiPhotos();if($('materialAchievements'))renderMaterialAchievements();generateReport();renderInputLiveReport();if(typeof renderExamStatusControl==='function')renderExamStatusControl();$('storageStatus').textContent='IndexedDB aktif · '+students.length+' santri';}
 function renderDashboard(){$('statStudents').textContent=students.length;$('statHistory').textContent=history.length;const entries=Object.values(progress);$('statDone').textContent=entries.filter(p=>p.status==='Hafalan Selesai').length;$('statLevels').textContent=entries.filter(p=>p.level<=6&&p.status==='Hafalan Selesai').length;const recent=history.slice().sort((a,b)=>(b.createdAt||'').localeCompare(a.createdAt||'')).slice(0,5);$('recentList').innerHTML=recent.length?`<div class="tablewrap"><table><thead><tr><th>Tanggal</th><th>Santri</th><th>Materi</th><th>Status</th></tr></thead><tbody>${recent.map(h=>`<tr><td>${fmtDate(h.date)}</td><td>${esc(h.studentName)}</td><td>${esc(h.juzName)} · Level ${h.level} · ${esc(h.surahName||h.activity||'')}</td><td>${esc(h.status)}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">Belum ada riwayat input.</div>'}
 
@@ -1449,7 +1436,64 @@ document.addEventListener('dragover',e=>{if(e.dataTransfer?.types?.includes('Fil
 
 
 // Data master santri terbaru. Pembaruan hanya menyelaraskan nama ustadz berdasarkan nama santri; ID dan data riwayat/progres yang sudah tersimpan tidak ditimpa.
-const BUILTIN_STUDENTS = [{"id":"rq-sidik-01-01","name":"R. Tsabit Arsakha Mahdan","className":"Abu Ubaidah","teacher":"Ustadz Sidik","guardian":""},{"id":"rq-sidik-01-02","name":"Farid Nahra Rafihi Dayat","className":"Abu Ubaidah","teacher":"Ustadz Sidik","guardian":""},{"id":"rq-sidik-01-03","name":"Muhammad Bilal Faherzi","className":"Abu Ubaidah","teacher":"Ustadz Sidik","guardian":""},{"id":"rq-sidik-01-04","name":"Satrio Abdul Jalil","className":"Abu Ubaidah","teacher":"Ustadz Sidik","guardian":""},{"id":"rq-sidik-01-05","name":"Muhamad Zaid Khairul Ihsan","className":"Abu Ubaidah","teacher":"Ustadz Sidik","guardian":""},{"id":"rq-sidik-01-06","name":"Riski Agung Zaki Hidayat","className":"Abu Ubaidah","teacher":"Ustadz Sidik","guardian":""},{"id":"rq-sidik-01-07","name":"Arsya Altan Mutaqi","className":"Abu Ubaidah","teacher":"Ustadz Sidik","guardian":""},{"id":"rq-sidik-01-08","name":"Muhammad Irsyad Dirgantara","className":"Abu Ubaidah","teacher":"Ustadz Sidik","guardian":""},{"id":"rq-sidik-01-09","name":"Ahmad Khalafi Aulia","className":"Abu Ubaidah","teacher":"Ustadz Sidik","guardian":""},{"id":"rq-sidik-01-10","name":"Abdurrahman Malik Ibrahim","className":"Abu Ubaidah","teacher":"Ustadz Sidik","guardian":""},{"id":"rq-sidik-01-11","name":"Muhammad Syafiq Ibrahim","className":"Abu Ubaidah","teacher":"Ustadz Sidik","guardian":""},{"id":"rq-sidik-01-12","name":"Nabila Azalia Putri Aquilla","className":"Abu Ubaidah","teacher":"Ustadz Sidik","guardian":""},{"id":"rq-sidik-01-13","name":"Marsha Adeeva Mezaluna","className":"Abu Ubaidah","teacher":"Ustadz Sidik","guardian":""},{"id":"rq-sidik-01-14","name":"Haura Hanindya","className":"Abu Ubaidah","teacher":"Ustadz Sidik","guardian":""},{"id":"rq-sidik-01-15","name":"Riska Zakiyah Hidayat","className":"Abu Ubaidah","teacher":"Ustadz Sidik","guardian":""},{"id":"rq-sidik-01-16","name":"Zarina Azzakia Putri Siwi","className":"Abu Ubaidah","teacher":"Ustadz Sidik","guardian":""},{"id":"rq-sidik-01-17","name":"Randu Putra Bulian","className":"Abu Ubaidah","teacher":"Ustadz Sidik","guardian":""},{"id":"rq-sidik-02-01","name":"Alesha Assyabiya","className":"Zubair bin Awwam","teacher":"Ustadz Sidik","guardian":""},{"id":"rq-sidik-02-02","name":"Almira Azzalea","className":"Zubair bin Awwam","teacher":"Ustadz Sidik","guardian":""},{"id":"rq-sidik-02-03","name":"Alya Zahirah","className":"Zubair bin Awwam","teacher":"Ustadz Sidik","guardian":""},{"id":"rq-sidik-02-04","name":"Calista Naura Salsabila","className":"Zubair bin Awwam","teacher":"Ustadz Sidik","guardian":""},{"id":"rq-sidik-02-05","name":"Yumna Kamidia Rinjani","className":"Zubair bin Awwam","teacher":"Ustadz Sidik","guardian":""},{"id":"rq-sidik-03-01","name":"Muhammad Auris Hilmi Ilham","className":"Ali bin Abi Thalib","teacher":"Ustadz Sidik","guardian":""},{"id":"rq-sidik-03-02","name":"Ahsan Ruzain Ramadhan","className":"Ali bin Abi Thalib","teacher":"Ustadz Sidik","guardian":""},{"id":"rq-sidik-03-03","name":"Ihsan Hamizan Ramadhan","className":"Ali bin Abi Thalib","teacher":"Ustadz Sidik","guardian":""},{"id":"rq-sidik-03-04","name":"Muhammad Yusuf Wiranatanagara","className":"Ali bin Abi Thalib","teacher":"Ustadz Sidik","guardian":""},{"id":"rq-sidik-04-01","name":"Alzam Irawan","className":"Utsman bin Affan","teacher":"Ustadz Sidik","guardian":""},{"id":"rq-sidik-04-02","name":"Fathir Santosa","className":"Utsman bin Affan","teacher":"Ustadz Sidik","guardian":""},{"id":"rq-sidik-04-03","name":"Qianno Kenzie Hamizan","className":"Utsman bin Affan","teacher":"Ustadz Sidik","guardian":""},{"id":"rq-sidik-04-04","name":"Muhamad Yudanta Irham","className":"Utsman bin Affan","teacher":"Ustadz Sidik","guardian":""},{"id":"rq-sidik-05-01","name":"Alfatih Ahmad Badawi","className":"Abdurrahman","teacher":"Ustadz Sidik","guardian":""},{"id":"rq-sidik-05-02","name":"Atthar Raffasya Alghifari","className":"Abdurrahman","teacher":"Ustadz Sidik","guardian":""},{"id":"rq-sidik-05-03","name":"Muhammad Atthaya Azka","className":"Abdurrahman","teacher":"Ustadz Sidik","guardian":""},{"id":"rq-sidik-05-04","name":"Muhammad Rasyidd Albarr","className":"Abdurrahman","teacher":"Ustadz Sidik","guardian":""},{"id":"rq-sidik-05-05","name":"Muhammad Tristan Arka Santosa","className":"Abdurrahman","teacher":"Ustadz Sidik","guardian":""},{"id":"rq-sidik-05-06","name":"Khanza Almira","className":"Abdurrahman","teacher":"Ustadz Sidik","guardian":""},{"id":"rq-sidik-05-07","name":"Keenan Arkana Ramadhan Setiawan","className":"Abdurrahman","teacher":"Ustadz Sidik","guardian":""},{"id":"rq-sidik-05-08","name":"Defrand Augustav Muttaqin","className":"Abdurrahman","teacher":"Ustadz Sidik","guardian":""},{"id":"rq-sidik-05-09","name":"Naufal Giebran Jayadi","className":"Abdurrahman","teacher":"Ustadz Sidik","guardian":""},{"id":"rq-sidik-05-10","name":"Sabran Nur Awal","className":"Abdurrahman","teacher":"Ustadz Sidik","guardian":""},{"id":"rq-sidik-05-11","name":"Muhammad Gibran Adyastha","className":"Abdurrahman","teacher":"Ustadz Sidik","guardian":""},{"id":"rq-sidik-05-12","name":"Praditya Putra Dwita","className":"Abdurrahman","teacher":"Ustadz Sidik","guardian":""}];
+// Daftar santri sengaja dikosongkan. Nama santri dapat ditambahkan kembali di array ini.
+const BUILTIN_STUDENTS = [
+  {id: "sidik-01", name: 'R. Tsabit Arsakha Mahdan', className: 'Abu Ubaidah', teacher: "Ustadz Sidik"},
+  {id: "sidik-02", name: 'Farid Nahra Rafihi Dayat', className: 'Abu Ubaidah', teacher: "Ustadz Sidik"},
+  {id: "sidik-03", name: 'Muhammad Bilal Faherzi', className: 'Abu Ubaidah', teacher: "Ustadz Sidik"},
+  {id: "sidik-04", name: 'Satrio Abdul Jalil', className: 'Abu Ubaidah', teacher: "Ustadz Sidik"},
+  {id: "sidik-05", name: 'Muhamad Zaid Khairul Ihsan', className: 'Abu Ubaidah', teacher: "Ustadz Sidik"},
+  {id: "sidik-06", name: 'Riski Agung Zaki Hidayat', className: 'Abu Ubaidah', teacher: "Ustadz Sidik"},
+  {id: "sidik-07", name: 'Arsya Altan Mutaqi', className: 'Abu Ubaidah', teacher: "Ustadz Sidik"},
+  {id: "sidik-08", name: 'Muhammad Irsyad Dirgantara', className: 'Abu Ubaidah', teacher: "Ustadz Sidik"},
+  {id: "sidik-09", name: 'Ahmad Khalafi Aulia', className: 'Abu Ubaidah', teacher: "Ustadz Sidik"},
+  {id: "sidik-10", name: 'Abdurrahman Malik Ibrahim', className: 'Abu Ubaidah', teacher: "Ustadz Sidik"},
+  {id: "sidik-11", name: 'Muhammad Syafiq Ibrahim', className: 'Abu Ubaidah', teacher: "Ustadz Sidik"},
+  {id: "sidik-12", name: 'Nabila Azalia Putri Aquilla', className: 'Abu Ubaidah', teacher: "Ustadz Sidik"},
+  {id: "sidik-13", name: 'Marsha Adeeva Mezaluna', className: 'Abu Ubaidah', teacher: "Ustadz Sidik"},
+  {id: "sidik-14", name: 'Haura Hanindya', className: 'Abu Ubaidah', teacher: "Ustadz Sidik"},
+  {id: "sidik-15", name: 'Riska Zakiyah Hidayat', className: 'Abu Ubaidah', teacher: "Ustadz Sidik"},
+  {id: "sidik-16", name: 'Zarina Azzakia Putri Siwi', className: 'Abu Ubaidah', teacher: "Ustadz Sidik"},
+  {id: "sidik-17", name: 'Randu Putra Bulian', className: 'Abu Ubaidah', teacher: "Ustadz Sidik"},
+  {id: "sidik-18", name: 'Alesha Assyabiya', className: 'Zubair bin Awwam', teacher: "Ustadz Sidik"},
+  {id: "sidik-19", name: 'Almira Azzalea', className: 'Zubair bin Awwam', teacher: "Ustadz Sidik"},
+  {id: "sidik-20", name: 'Alya Zahirah', className: 'Zubair bin Awwam', teacher: "Ustadz Sidik"},
+  {id: "sidik-21", name: 'Calista Naura Salsabila', className: 'Zubair bin Awwam', teacher: "Ustadz Sidik"},
+  {id: "sidik-22", name: 'Yumna Kamidia Rinjani', className: 'Zubair bin Awwam', teacher: "Ustadz Sidik"},
+  {id: "sidik-23", name: 'Muhammad Auris Hilmi Ilham', className: 'Ali bin Abi Thalib', teacher: "Ustadz Sidik"},
+  {id: "sidik-24", name: 'Ahsan Ruzain Ramadhan', className: 'Ali bin Abi Thalib', teacher: "Ustadz Sidik"},
+  {id: "sidik-25", name: 'Ihsan Hamizan Ramadhan', className: 'Ali bin Abi Thalib', teacher: "Ustadz Sidik"},
+  {id: "sidik-26", name: 'Muhammad Yusuf Wiranatanagara', className: 'Ali bin Abi Thalib', teacher: "Ustadz Sidik"},
+  {id: "sidik-27", name: 'Alzam Irawan', className: 'Utsman bin Affan', teacher: "Ustadz Sidik"},
+  {id: "sidik-28", name: 'Fathir Santosa', className: 'Utsman bin Affan', teacher: "Ustadz Sidik"},
+  {id: "sidik-29", name: 'Qianno Kenzie Hamizan', className: 'Utsman bin Affan', teacher: "Ustadz Sidik"},
+  {id: "sidik-30", name: 'Muhamad Yudanta Irham', className: 'Utsman bin Affan', teacher: "Ustadz Sidik"},
+  {id: "sidik-31", name: 'Alfatih Ahmad Badawi', className: 'Abdurrahman', teacher: "Ustadz Sidik"},
+  {id: "sidik-32", name: 'Atthar Raffasya Alghifari', className: 'Abdurrahman', teacher: "Ustadz Sidik"},
+  {id: "sidik-33", name: 'Muhammad Atthaya Azka', className: 'Abdurrahman', teacher: "Ustadz Sidik"},
+  {id: "sidik-34", name: 'Muhammad Rasyidd Albarr', className: 'Abdurrahman', teacher: "Ustadz Sidik"},
+  {id: "sidik-35", name: 'Muhammad Tristan Arka Santosa', className: 'Abdurrahman', teacher: "Ustadz Sidik"},
+  {id: "sidik-36", name: 'Khanza Almira', className: 'Abdurrahman', teacher: "Ustadz Sidik"},
+  {id: "sidik-37", name: 'Keenan Arkana Ramadhan Setiawan', className: 'Abdurrahman', teacher: "Ustadz Sidik"},
+  {id: "sidik-38", name: 'Defrand Augustav Muttaqin', className: 'Abdurrahman', teacher: "Ustadz Sidik"},
+  {id: "sidik-39", name: 'Naufal Giebran Jayadi', className: 'Abdurrahman', teacher: "Ustadz Sidik"},
+  {id: "sidik-40", name: 'Sabran Nur Awal', className: 'Abdurrahman', teacher: "Ustadz Sidik"},
+  {id: "sidik-41", name: 'Muhammad Gibran Adyastha', className: 'Abdurrahman', teacher: "Ustadz Sidik"},
+  {id: "sidik-42", name: 'Praditya Putra Dwita', className: 'Abdurrahman', teacher: "Ustadz Sidik"},
+];
+async function clearOldStudentRosterOnce(){
+ const marker='rq_student_roster_cleared_for_html_only_v1';
+ const saved=await getAll('settings');
+ if(saved.some(x=>x.key===marker&&x.value===true))return;
+ await new Promise((resolve,reject)=>{
+  const tx=db.transaction('students','readwrite');
+  tx.objectStore('students').clear();
+  tx.oncomplete=resolve;
+  tx.onerror=()=>reject(tx.error||new Error('Gagal mengosongkan daftar santri'));
+  tx.onabort=()=>reject(tx.error||new Error('Pengosongan daftar santri dibatalkan'));
+ });
+ await put('settings',{key:marker,value:true});
+}
 async function seedBuiltinStudents(){
   const existing = await getAll('students');
   const normalizeName = value => String(value || '').trim().replace(/\s+/g,' ').toLocaleLowerCase('id-ID');
@@ -1591,6 +1635,7 @@ $('sadPickerSearch')?.addEventListener('input',refreshSadPickerSearchOnly);$('sa
 async function init(){
   try {
     db=await openDB();
+    await clearOldStudentRosterOnce();
     const seedResult=await seedBuiltinStudents();
     $('storageStatus').textContent='IndexedDB aktif · '+seedResult.total+' santri bawaan' ;
     const theme=localStorage.getItem('rq_whatsapp_theme');
@@ -1909,7 +1954,24 @@ $('inDirection')?.addEventListener('change',renderExamStatusControl);$('examLeve
   if(!q){close();return}
   // students is refreshed from IndexedDB by refreshAll(); using it directly
   // avoids updateStudentOptions()/syncLabel() overwriting the user's query.
-  const source=typeof window.__rqGetStudents==='function'?window.__rqGetStudents():[];
+  // Primary source: live IndexedDB roster exposed by the main application.
+  // Gabungkan data IndexedDB dengan daftar bawaan HTML. Daftar bawaan menjadi
+  // fallback langsung agar pencarian tetap bekerja meskipun IndexedDB belum selesai
+  // dimuat atau daftar lokal pada perangkat masih kosong.
+  const saved=typeof window.__rqGetStudents==='function'?window.__rqGetStudents():[];
+  const builtin=typeof window.__rqGetBuiltinStudents==='function'?window.__rqGetBuiltinStudents():[];
+  const byId=new Map();
+  [...(Array.isArray(saved)?saved:[]),...(Array.isArray(builtin)?builtin:[])].forEach(st=>{
+   if(st&&st.id&&st.name&&!byId.has(String(st.id)))byId.set(String(st.id),st);
+  });
+  let source=Array.from(byId.values());
+  // Fallback terakhir: baca opsi select jika accessor belum tersedia.
+  if(!source.length){
+   source=Array.from(select.options||[]).filter(o=>o.value).map(o=>{
+    const label=String(o.textContent||'').split(' — ');
+    return {id:o.value,name:label[0]||'',className:label.slice(1).join(' — ')};
+   });
+  }
   const matches=source.map(st=>({
     id:String(st.id),
     name:String(st.name||''),
@@ -1927,8 +1989,19 @@ $('inDirection')?.addEventListener('change',renderExamStatusControl);$('examLeve
   list.innerHTML=matches.map(x=>`<button type="button" class="student-autocomplete-option" role="option" data-student-id="${escHtml(x.id)}">${escHtml(x.name)}<small>${escHtml(x.cls)}</small></button>`).join('');
   open();
  };
- list.addEventListener('click',e=>{const b=e.target.closest('[data-student-id]');if(!b)return;select.value=b.dataset.studentId;select.dispatchEvent(new Event('change',{bubbles:true}));syncLabel();close();});
+ list.addEventListener('click',e=>{
+  const b=e.target.closest('[data-student-id]');if(!b)return;
+  const id=String(b.dataset.studentId);
+  // Pastikan opsi tersedia pada select tersembunyi sebelum memilih santri.
+  if(!Array.from(select.options).some(o=>o.value===id)){
+   const all=[...(typeof window.__rqGetStudents==='function'?window.__rqGetStudents():[]),...(typeof window.__rqGetBuiltinStudents==='function'?window.__rqGetBuiltinStudents():[])];
+   const st=all.find(x=>String(x.id)===id);
+   if(st){const opt=document.createElement('option');opt.value=id;opt.textContent=st.name+(st.className?' — '+st.className:'');select.appendChild(opt);}
+  }
+  select.value=id;select.dispatchEvent(new Event('change',{bubbles:true}));syncLabel();close();
+ });
  input.addEventListener('input',()=>{select.value='';search()});
+ input.addEventListener('keyup',()=>{if(input.value.trim())search()});
  input.addEventListener('focus',()=>{if(input.value.trim())search()});
  input.addEventListener('keydown',e=>{if(e.key==='Escape')close();if(e.key==='ArrowDown'&&!list.hidden){e.preventDefault();list.querySelector('button')?.focus()}});
  list.addEventListener('keydown',e=>{if(e.key==='Escape'){close();input.focus()}});
