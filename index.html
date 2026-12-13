@@ -392,6 +392,7 @@ pre,.reporttext{max-width:100%;overflow:auto;white-space:pre-wrap;overflow-wrap:
 @media(max-width:680px){.sad-search-wrap{width:100%}.sad-student-picker,.sticky-student-picker{min-width:0;max-width:100%;box-sizing:border-box}.sad-student-picker .sticky-student-results{max-height:35vh;overflow-y:auto;overflow-x:hidden}}
 
 .notes-report-toggle{display:flex;align-items:center;gap:9px;margin:10px 0 14px;padding:10px 12px;border:1px solid var(--border,#334155);border-radius:10px;background:var(--surface,#111d30);font-size:14px;font-weight:600;cursor:pointer}.notes-report-toggle input{width:18px;height:18px;accent-color:#16a879;flex:0 0 auto}
+.sad-exam-note-text{margin-top:8px;padding:10px 12px;border-left:3px solid #d69b37;border-radius:7px;background:rgba(214,155,55,.10);white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55}.sad-exam-note-item{break-inside:avoid}
 .sad-history-list{display:grid;gap:10px}.sad-history-item{border:1px solid var(--border,#334155);border-radius:12px;padding:12px;background:var(--surface,#111d30)}.sad-history-head{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-weight:700}.sad-history-meta{font-size:13px;opacity:.82;margin-top:5px}.sad-history-note{margin-top:8px;padding:9px 11px;border-left:3px solid #16a879;border-radius:6px;background:rgba(22,168,121,.09);white-space:pre-wrap;overflow-wrap:anywhere}.sad-history-no-note{opacity:.72;font-style:italic}
 
 
@@ -558,10 +559,8 @@ pre,.reporttext{max-width:100%;overflow:auto;white-space:pre-wrap;overflow-wrap:
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 
 <style id="rq-simple-top-menu">
-/* Menu utama dibuat ringkas: hanya Input Hafalan dan Dashboard Per Kelas */
+/* Menu utama ringkas; Dashboard Per Santri ditampilkan langsung */
 .side > .nav[data-view="dashboard"],
-.side > .nav[data-view="studentAchievementDashboard"],
-.side > .nav[data-view="notesDashboard"],
 .side > .nav[data-view="students"],
 .side > .nav[data-view="progressView"],
 .side > .nav[data-view="history"],
@@ -573,6 +572,7 @@ pre,.reporttext{max-width:100%;overflow:auto;white-space:pre-wrap;overflow-wrap:
 .side > .nav[data-view="getGoogleDrive"],
 .side > .nav[data-view="dataManagement"]{display:none!important}
 .side > .nav[data-view="input"]{order:-1}
+.side > .nav[data-view="studentAchievementDashboard"]{order:1;display:flex!important}
 .side > .nav[data-view="achievementDashboard"]{order:2}
 .side{display:flex;flex-direction:column}
 #menuHeaderDetails{order:0}
@@ -622,7 +622,6 @@ pre,.reporttext{max-width:100%;overflow:auto;white-space:pre-wrap;overflow-wrap:
 <div id="rqMoreMenus" class="rq-more-menus" hidden>
 <button class="nav" data-view="dashboard">▦ Dashboard</button>
 <button class="nav" data-view="achievementDashboard">▦ Dashboard Per Kelas</button>
-<button class="nav" data-view="notesDashboard">▤ Dashboard Catatan</button>
 <button class="nav" data-view="students">♙ Data Santri</button>
 <button class="nav" data-view="progressView">▤ Progres Hafalan</button>
 <button class="nav" data-view="history">◷ Riwayat Input</button>
@@ -752,7 +751,7 @@ pre,.reporttext{max-width:100%;overflow:auto;white-space:pre-wrap;overflow-wrap:
 <section class="view" id="studentAchievementDashboard">
  <div class="student-dash-hero"><h2>Dashboard Per Santri</h2><p>Lihat pencapaian, progres per Juz, dan rincian surat seorang santri berdasarkan data tersimpan. Halaman ini hanya membaca data.</p>
   <div class="student-dash-filters"><div class="field"><label for="sadJuzFilter">Juz yang ditampilkan</label><select id="sadJuzFilter"><option value="30">Juz 30</option><option value="29">Juz 29</option><option value="28">Juz 28</option><option value="27">Juz 27</option></select></div></div>
-  <div style="display:flex;justify-content:flex-end;margin-top:10px"><button type="button" class="secondary" id="sadCsvBtn">Download CSV Pencapaian Santri</button></div>
+  <div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" class="secondary" id="sadPdfBtn">Cetak / Simpan PDF</button><button type="button" class="secondary" id="sadCsvBtn">Download CSV Pencapaian Santri</button></div>
   <select id="sadStudentSelect" class="sad-internal-student-select" aria-hidden="true" tabindex="-1"><option value="">Pilih santri terlebih dahulu</option></select>
  </div>
  <div class="sad-workspace">
@@ -768,24 +767,7 @@ pre,.reporttext{max-width:100%;overflow:auto;white-space:pre-wrap;overflow-wrap:
   <div class="sad-student-main"><div id="sadContent"><div class="student-dash-empty">Pilih santri untuk melihat dashboard pencapaian hafalan.</div></div></div>
 </div>
 </section>
-<section class="view" id="notesDashboard">
- <div class="panel">
-  <h2>Dashboard Catatan</h2><p class="sub">Rekap catatan umum yang tersimpan pada riwayat input atau ujian level. Catatan tidak dianggap sebagai catatan per surat.</p>
-  <div class="achievement-filters" style="margin-top:14px">
-   <div class="field"><label for="notesSearch">Cari santri atau catatan</label><input id="notesSearch" type="search" placeholder="Ketik nama atau isi catatan..."></div>
-   <div class="field"><label for="notesClassFilter">Filter kelas</label><select id="notesClassFilter"><option value="all">Semua kelas</option></select></div>
-   <div class="field"><label for="notesDateFrom">Dari tanggal</label><input id="notesDateFrom" type="date"></div>
-   <div class="field"><label for="notesDateTo">Sampai tanggal</label><input id="notesDateTo" type="date"></div>
-  </div>
-  <div class="achievement-stats" style="margin-top:16px">
-   <div class="achievement-stat"><div class="metric-label">Total catatan</div><div class="metric" id="notesTotal">0</div></div>
-   <div class="achievement-stat"><div class="metric-label">Santri dengan catatan</div><div class="metric" id="notesStudents">0</div></div>
-   <div class="achievement-stat"><div class="metric-label">Kelas tercakup</div><div class="metric" id="notesClasses">0</div></div>
-  </div>
-  <div style="display:flex;justify-content:flex-end;margin:14px 0"><button type="button" id="notesCsvBtn">Download CSV Catatan</button></div>
-  <div id="notesTable" class="tablewrap"></div>
- </div>
-</section>
+
 <section class="view active" id="input">
 <div class="sticky-input-layout">
 
@@ -857,6 +839,11 @@ pre,.reporttext{max-width:100%;overflow:auto;white-space:pre-wrap;overflow-wrap:
  <div class="field"><label for="examScoreInput">Nilai ujian (0–100)</label><input id="examScoreInput" type="number" min="0" max="100" step="0.01" inputmode="decimal" placeholder="Masukkan nilai"></div>
  <div class="field"><label>Publikasi nilai</label><label class="level-exam-check" style="height:100%;box-sizing:border-box"><input type="checkbox" id="examShowScoreCheckbox"><span>Tampilkan Nilai di Laporan WA</span></label></div>
 </div>
+<div class="field formrow" style="margin-top:12px">
+ <label for="examNotesInput">Catatan Ujian Tasmi’ (khusus santri, Juz, arah, dan level ini)</label>
+ <textarea id="examNotesInput" rows="3" placeholder="Tulis catatan evaluasi ujian Tasmi’ pada level ini..."></textarea>
+ <span class="help">Catatan ini tersimpan bersama status ujian pada level yang dipilih dan tidak masuk ke Dashboard Catatan.</span>
+</div>
 <p class="help" id="examProgressHelp">Pilih santri dan level untuk memeriksa kelengkapan progres.</p>
 <div class="form-actions" style="margin-top:12px"><button type="button" id="saveExamStatusBtn">Simpan Status Ujian</button><button type="button" class="secondary" id="resetExamStatusBtn">Batalkan Status Ujian</button></div>
 </div>
@@ -913,7 +900,7 @@ function showView(name){const target=document.getElementById(String(name||''));i
    }
   },220);
  }
-}if(name==='reports')generateReport();if(name==='achievementDashboard')renderAchievementDashboard();if(name==='studentAchievementDashboard')renderStudentAchievementDashboard();if(name==='notesDashboard')renderNotesDashboard();if(name==='progressView')renderProgress();if(name==='history')renderHistory();if(name==='students')renderStudents();if(name==='settings')renderMaterials();if(name==='materialAchievements')renderMaterialAchievements();return true;}
+}if(name==='reports')generateReport();if(name==='achievementDashboard')renderAchievementDashboard();if(name==='studentAchievementDashboard')renderStudentAchievementDashboard();if(name==='progressView')renderProgress();if(name==='history')renderHistory();if(name==='students')renderStudents();if(name==='settings')renderMaterials();if(name==='materialAchievements')renderMaterialAchievements();return true;}
 window.__rqGetStudents=()=>students;
 window.__rqGetBuiltinStudents=()=>BUILTIN_STUDENTS;
 function updateStudentOptions(){const opts=students.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(s=>`<option value="${esc(s.id)}">${esc(s.name)} — ${esc(s.className)}</option>`).join('');['inStudent','reportStudent','progStudent','inputReportStudent'].forEach(id=>{const el=$(id);if(!el)return;const old=el.value;el.innerHTML=(id==='progStudent'?'<option value="all">Semua santri</option>':'<option value="">Pilih santri</option>')+opts;if([...el.options].some(o=>o.value===old))el.value=old});const classes=[...new Set(students.map(s=>s.className).filter(Boolean))].sort();const old=$('reportClass').value;$('reportClass').innerHTML='<option value="">Pilih kelas</option>'+classes.map(c=>`<option>${esc(c)}</option>`).join('');if(classes.includes(old))$('reportClass').value=old}
@@ -924,7 +911,7 @@ async function saveCurrentLevel(markAll=false){const st=selectedStudent();if(!st
 function resolvedStatus(end,total,choice){if(choice&&choice!=='auto')return choice;if(end<=0)return 'Belum Dimulai';if(end>=total)return 'Hafalan Selesai';return 'Sedang Proses Hafalan'}
 async function refreshAll(){
  students=await getAll('students');
- history=await getAll('history');const allp=await getAll('progress');progress={};allp.forEach(p=>progress[p.key]=p);const allset=await getAll('settings');allset.forEach(s=>settings[s.key]=s.value);updateStudentOptions();syncInputReportControlsFromInput();renderDashboard();renderAchievementDashboard();renderStudentAchievementDashboard();renderNotesDashboard();renderStudents();renderHistory();renderProgress();renderMaterials();if(typeof renderTasmiPhotos==='function')renderTasmiPhotos();if($('materialAchievements'))renderMaterialAchievements();generateReport();renderInputLiveReport();if(typeof renderExamStatusControl==='function')renderExamStatusControl();$('storageStatus').textContent='IndexedDB aktif · '+students.length+' santri';}
+ history=await getAll('history');const allp=await getAll('progress');progress={};allp.forEach(p=>progress[p.key]=p);const allset=await getAll('settings');allset.forEach(s=>settings[s.key]=s.value);updateStudentOptions();syncInputReportControlsFromInput();renderDashboard();renderAchievementDashboard();renderStudentAchievementDashboard();renderStudents();renderHistory();renderProgress();renderMaterials();if(typeof renderTasmiPhotos==='function')renderTasmiPhotos();if($('materialAchievements'))renderMaterialAchievements();generateReport();renderInputLiveReport();if(typeof renderExamStatusControl==='function')renderExamStatusControl();$('storageStatus').textContent='IndexedDB aktif · '+students.length+' santri';}
 function renderDashboard(){$('statStudents').textContent=students.length;$('statHistory').textContent=history.length;const entries=Object.values(progress);$('statDone').textContent=entries.filter(p=>p.status==='Hafalan Selesai').length;$('statLevels').textContent=entries.filter(p=>p.level<=6&&p.status==='Hafalan Selesai').length;const recent=history.slice().sort((a,b)=>(b.createdAt||'').localeCompare(a.createdAt||'')).slice(0,5);$('recentList').innerHTML=recent.length?`<div class="tablewrap"><table><thead><tr><th>Tanggal</th><th>Santri</th><th>Materi</th><th>Status</th></tr></thead><tbody>${recent.map(h=>`<tr><td>${fmtDate(h.date)}</td><td>${esc(h.studentName)}</td><td>${esc(h.juzName)} · Level ${h.level} · ${esc(h.surahName||h.activity||'')}</td><td>${esc(h.status)}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">Belum ada riwayat input.</div>'}
 
 function achievementStudentStats(st,juzFilter='all'){
@@ -959,25 +946,79 @@ function renderStudentAchievementDashboard(){
  renderSadPickerResults(list,studentSel.value);
  const st=students.find(x=>String(x.id)===String(studentSel.value));if(!st){root.innerHTML='<div class="student-dash-empty">'+((pickerSearch?.value||'').trim()?'Tidak ada santri yang cocok dengan pencarian atau filter kelas di panel kiri.':'Ketik nama santri pada kolom pencarian untuk melihat hasilnya.')+'</div>';return;}
  const juz=String(juzSel.value||'30');let total=0,done=0,active=0,started=0;const rows=[];for(const dir of ['depan','belakang'])for(let l=1;l<=6;l++){const arr=material(juz,dir,l);for(const surah of arr){total++;const p=pget(st.id,juz,dir,l,surah.name);const end=Math.max(0,Math.min(surah.total,Number(p.end)||0));const complete=p.status==='Hafalan Selesai'||end>=surah.total;const inProgress=!complete&&end>0;if(complete)done++;if(inProgress)active++;rows.push({name:surah.name,arabic:surah.arabic,total:surah.total,end,dir,l,complete,inProgress,status:complete?'Hafalan Selesai':inProgress?'Sedang Proses Hafalan':'Belum Dimulai'});}}
- const pct=total?Math.round(done/total*100):0;const allEntries=Object.values(progress).filter(p=>String(p.studentId)===String(st.id));const jNums=['30','29','28','27'];const juzRows=jNums.map(j=>{let t=0,d=0;for(const dir of ['depan','belakang'])for(let l=1;l<=6;l++){const arr=material(j,dir,l);if(!arr.length)continue;const x=levelStats(st,j,dir,l);t+=x.total;d+=x.done;}return {j,t,d,p:t?Math.round(d/t*100):0};});const maxPct=Math.max(1,...juzRows.map(x=>x.p));
+ const pct=total?Math.round(done/total*100):0;const allEntries=Object.values(progress).filter(p=>String(p.studentId)===String(st.id));const examNoteEntries=allEntries.filter(p=>p.surahName==='__LEVEL_EXAM_STATUS__'&&String(p.examNotes||'').trim()).sort((a,b)=>String(b.updatedAt||'').localeCompare(String(a.updatedAt||'')));const jNums=['30','29','28','27'];const juzRows=jNums.map(j=>{let t=0,d=0;for(const dir of ['depan','belakang'])for(let l=1;l<=6;l++){const arr=material(j,dir,l);if(!arr.length)continue;const x=levelStats(st,j,dir,l);t+=x.total;d+=x.done;}return {j,t,d,p:t?Math.round(d/t*100):0};});const maxPct=Math.max(1,...juzRows.map(x=>x.p));
  root.innerHTML=`<div class="student-profile sad-sticky-profile"><div class="student-avatar">${esc((st.name||'?').trim().slice(0,1).toUpperCase())}</div><div><h3>${esc(st.name||'Nama tidak tersedia')}</h3><p>Kelas: <strong>${esc(st.className||'Belum ditentukan')}</strong></p><p>ID Santri: ${esc(String(st.id??'-'))} · Catatan progres tersimpan: ${allEntries.length}</p></div></div>
  <div class="student-dash-stats"><div class="achievement-stat"><div class="metric-label">Progres Juz ${juz}</div><div class="metric">${total?pct+'%':'—'}</div><div class="metric-note">Berdasarkan surat yang tersedia pada Juz ini</div></div><div class="achievement-stat"><div class="metric-label">Surat selesai</div><div class="metric">${done}</div><div class="metric-note">Dari ${total} surat pada daftar materi</div></div><div class="achievement-stat"><div class="metric-label">Sedang proses</div><div class="metric">${active}</div><div class="metric-note">Memiliki progres ayat tetapi belum selesai</div></div><div class="achievement-stat"><div class="metric-label">Belum dimulai</div><div class="metric">${Math.max(0,total-done-active)}</div><div class="metric-note">Belum memiliki progres ayat pada materi ini</div></div></div>
- <div class="student-dash-grid"><div class="student-dash-card"><h3>Komposisi Juz ${juz}</h3><p class="small">Persentase berdasarkan jumlah surat selesai dibanding seluruh surat pada materi Juz terpilih.</p>${total?`<div class="achievement-donut-wrap"><div class="achievement-donut" style="--pct:${pct}%"><div class="achievement-donut-center"><strong>${pct}%</strong><span class="small">selesai</span></div></div><div class="achievement-legend"><div class="achievement-legend-item"><span class="achievement-dot" style="background:#16a879"></span>Surat selesai: <strong>${done}</strong></div><div class="achievement-legend-item"><span class="achievement-dot" style="background:#64748b"></span>Dalam proses: <strong>${active}</strong></div><div class="achievement-legend-item"><span class="achievement-dot" style="background:#cbd5e1"></span>Belum dimulai: <strong>${Math.max(0,total-done-active)}</strong></div></div></div>`:'<div class="student-dash-empty">Materi Juz ini belum tersedia sehingga persentase belum dapat dihitung.</div>'}</div>
+ <div class="student-dash-grid"><div class="student-dash-card"><h3>Progress Juz ${juz} Ananda</h3><p class="small">Persentase berdasarkan jumlah surat selesai dibanding seluruh surat pada materi Juz terpilih.</p>${total?`<div class="achievement-donut-wrap"><div class="achievement-donut" style="--pct:${pct}%"><div class="achievement-donut-center"><strong>${pct}%</strong><span class="small">selesai</span></div></div><div class="achievement-legend"><div class="achievement-legend-item"><span class="achievement-dot" style="background:#16a879"></span>Surat selesai: <strong>${done}</strong></div><div class="achievement-legend-item"><span class="achievement-dot" style="background:#64748b"></span>Dalam proses: <strong>${active}</strong></div><div class="achievement-legend-item"><span class="achievement-dot" style="background:#cbd5e1"></span>Belum dimulai: <strong>${Math.max(0,total-done-active)}</strong></div></div></div>`:'<div class="student-dash-empty">Materi Juz ini belum tersedia sehingga persentase belum dapat dihitung.</div>'}</div>
  <div class="student-dash-card"><h3>Ringkasan per Juz</h3><p class="small">Pencapaian surat selesai untuk setiap Juz berdasarkan materi yang tersedia.</p>${juzRows.map(x=>`<div class="student-juz-row"><div class="student-juz-head"><span>Juz ${x.j}</span><span>${x.t?x.p+'%':'Data belum tersedia'}</span></div><div class="student-juz-track"><span style="width:${x.t?x.p:0}%"></span></div><div class="small">${x.t?`${x.d} dari ${x.t} surat selesai`:'Materi tidak tersedia'}</div></div>`).join('')}</div></div>
  <div class="student-dash-card" style="margin-top:16px"><h3>Rincian surat — Juz ${juz}</h3><p class="small">Rincian ini membaca progres tersimpan; checklist sementara tidak dihitung sebagai hafalan permanen.</p>${rows.length?`<div class="student-surah-list">${rows.map(x=>`<div class="student-surah-item"><div class="student-surah-top"><span>${esc(x.name)}${x.arabic?' · <span dir="rtl">'+esc(x.arabic)+'</span>':''}</span><span>${x.complete?'Selesai':x.inProgress?'Dalam proses':'Belum Dimulai'}</span></div><div class="student-surah-meta">Level ${x.l} · Arah ${x.dir==='depan'?'Depan':'Belakang'} · ${x.end}/${x.total} ayat</div><div class="student-juz-track"><span style="width:${x.total?Math.round(x.end/x.total*100):0}%"></span></div></div>`).join('')}</div>`:'<div class="student-dash-empty">Tidak ada materi surat untuk Juz ini.</div>'}</div>
- <div class="student-dash-card" style="margin-top:16px"><h3>Riwayat Setoran dan Catatan Ustadz</h3><p class="small">Catatan tersimpan ditampilkan bersama riwayat setoran terkait. Bagian ini hanya membaca data dan tidak mengubah riwayat.</p>${(()=>{const hs=history.filter(h=>String(h.studentId)===String(st.id)).sort((a,b)=>(b.createdAt||b.date||'').localeCompare(a.createdAt||a.date||''));return hs.length?`<div class="sad-history-list">${hs.map(h=>`<article class="sad-history-item"><div class="sad-history-head"><span>${esc(h.surahName||h.activity||('Level '+(h.level||'-')))}</span><span>${esc(fmtDate(h.date))}</span></div><div class="sad-history-meta">Juz ${esc(String(h.juz||'-'))} · Level ${esc(String(h.level||'-'))} · ${h.direction==='depan'?'Arah Depan':h.direction==='belakang'?'Arah Belakang':'Arah tidak tersedia'}${h.total?` · Ayat ${esc(String(h.start||1))}–${esc(String(h.end||0))}/${esc(String(h.total))}`:''}${h.status?` · ${esc(h.status)}`:''}</div><div class="sad-history-note ${h.notes?'':'sad-history-no-note'}">${h.notes?esc(h.notes):'Tidak ada catatan ustadz.'}</div></article>`).join('')}</div>`:'<div class="student-dash-empty">Belum ada riwayat setoran dan catatan ustadz.</div>';})()}</div>`;
+ <div class="student-dash-card" style="margin-top:16px"><h3>Catatan Ujian Tasmi’ per Level</h3><p class="small">Catatan evaluasi yang disimpan dari bagian Status Ujian Tasmi’ per Level.</p>${examNoteEntries.length?`<div class="sad-history-list">${examNoteEntries.map(p=>`<article class="sad-history-item sad-exam-note-item"><div class="sad-history-head"><span>Level ${esc(String(p.level||'-'))} · Juz ${esc(String(p.juz||'-'))}</span><span>${esc(p.examDate?fmtDate(p.examDate):p.updatedAt?fmtDate(p.updatedAt):'Tanggal tidak tersedia')}</span></div><div class="sad-history-meta">${p.dir==='depan'?'Arah Depan':p.dir==='belakang'?'Arah Belakang':'Arah tidak tersedia'} · ${p.examDone?'Sudah Ujian':'Belum Ujian'}</div><div class="sad-exam-note-text">${esc(p.examNotes)}</div></article>`).join('')}</div>`:'<div class="student-dash-empty">Belum ada catatan Ujian Tasmi’ yang tersimpan untuk ananda.</div>'}</div>
+  `;
 }
 
 function rqCsvCell(value){const v=value==null?'':String(value);return '"'+v.replace(/"/g,'""')+'"'}
 function rqDownloadCsv(filename, rows){if(!rows||!rows.length){alert('Tidak ada data untuk diunduh sesuai filter saat ini.');return;}const csv='\ufeff'+rows.map(row=>row.map(rqCsvCell).join(',')).join('\r\n');const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=filename;a.style.display='none';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 function rqDateStamp(){return new Date().toISOString().slice(0,10)}
 function exportClassDashboardCsv(){const cls=$('achClassFilter')?.value||'all',juz=$('achJuzFilter')?.value||'all',q=($('achStudentSearch')?.value||'').trim().toLocaleLowerCase('id-ID');const filtered=students.filter(st=>(cls==='all'||st.className===cls)&&(st.name||'').toLocaleLowerCase('id-ID').includes(q));const rows=[['Nama Kelas','Nama Santri','ID Santri','Juz Filter','Rata-rata Progres (%)','Surat Selesai','Memiliki Progres']];filtered.forEach(st=>{const x=achievementStudentStats(st,juz);rows.push([st.className||'',st.name||'',st.id||'',juz==='all'?'Semua Juz':'Juz '+juz,x.hasData?x.pct:'',x.doneSurahs,x.hasProgress?'Ya':'Tidak'])});rqDownloadCsv('Rekap_Dashboard_Per_Kelas_'+rqDateStamp()+'.csv',rows)}
+
+function exportStudentDashboardPdf(){
+ const st=students.find(x=>String(x.id)===String($('sadStudentSelect')?.value||''));
+ if(!st){alert('Pilih santri terlebih dahulu dari panel pencarian di sebelah kiri.');return;}
+ const content=$('sadContent');
+ if(!content||!content.querySelector('.student-profile')){alert('Dashboard santri belum siap ditampilkan.');return;}
+ const juz=String($('sadJuzFilter')?.value||'30');
+ const win=window.open('','_blank');
+ if(!win){alert('Jendela cetak terblokir. Izinkan pop-up untuk situs ini, lalu coba lagi.');return;}
+ const clone=content.cloneNode(true);clone.querySelectorAll('button').forEach(b=>b.remove());clone.querySelectorAll('.sad-history-note').forEach(note=>note.remove());
+ const safeName=String(st.name||'Santri').replace(/[<>]/g,'');
+ const dateLabel=new Date().toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'});
+ const styles=Array.from(document.querySelectorAll('style')).map(x=>x.innerHTML).join('\n');
+ win.document.open();
+ win.document.write(`<!DOCTYPE html><html lang="id" style="color-scheme:light"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dashboard Hafalan - ${safeName}</title><style>${styles}
+ @page{size:A4;margin:14mm}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ html,body{margin:0!important;background:#fff!important;background-image:none!important;color:#18332b!important;color-scheme:light!important;font:11px/1.45 Arial,sans-serif}
+ /* Paksa mode terang pada seluruh isi PDF, meskipun aplikasi utama memakai tema gelap. */
+ body,body *{color:#24352f!important;text-shadow:none!important;box-shadow:none!important}
+ body main,body main *{background-image:none!important}
+ body main{background:#fff!important}
+ body main .student-profile,
+ body main .achievement-stat,
+ body main .student-dash-card,
+ body main .student-surah-item,
+ body main .sad-history-item,
+ body main .sad-exam-note-item,
+ body main .sad-exam-note-text{background:#fff!important;background-color:#fff!important;color:#24352f!important;border-color:#dce7e1!important}
+ body main .sad-exam-note-text{background:#f7f9f8!important;border-left:3px solid #d69b37!important;white-space:pre-wrap}
+ body main .student-profile h3,body main .student-dash-card h3,
+ body main .student-surah-top,body main .student-juz-head,
+ body main .metric,body main strong{color:#18332b!important}
+ body main .small,body main .metric-note,body main .student-surah-meta,
+ body main .sad-history-meta{color:#52665d!important}
+ body main .student-juz-track{background:#e8eee9!important}
+ body main .student-juz-track span{background:#16a879!important}
+ body main .achievement-donut{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ .pdf-head{border-bottom:3px solid #176b50;padding:0 0 12px;margin-bottom:14px}
+ .pdf-brand{font-size:10px;letter-spacing:1.4px;text-transform:uppercase;color:#176b50;font-weight:800}
+ .pdf-head h1{font-size:22px;margin:5px 0 2px;color:#18332b}.pdf-meta{font-size:10px;color:#52665d}
+ .student-profile{box-shadow:none!important;border:1px solid #dce7e1!important;break-inside:avoid}
+ .student-dash-stats{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:7px!important;break-inside:avoid}
+ .achievement-stat,.student-dash-card{background:#fff!important;border:1px solid #dce7e1!important;box-shadow:none!important;break-inside:avoid}
+ .student-dash-grid{display:grid!important;grid-template-columns:1fr 1fr!important;gap:10px!important}
+ .student-surah-item,.sad-history-item,.student-juz-row{break-inside:avoid}
+ .student-dash-card{margin-top:10px!important;padding:12px!important}.student-dash-card h3{font-size:13px!important}
+ .student-surah-list{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+ .student-surah-item{padding:7px!important;border:1px solid #e2e8e4!important;border-radius:7px}
+ .student-surah-top{font-size:10px!important}.student-surah-meta,.sad-history-meta,.sad-history-note,.small{font-size:9px!important}
+ .student-juz-track{background:#e8eee9!important}.sad-history-item{border:1px solid #e2e8e4!important;padding:8px!important;margin:5px 0!important}
+ .pdf-foot{margin-top:14px;padding-top:7px;border-top:1px solid #dce7e1;color:#65776f;font-size:9px;display:flex;justify-content:space-between}
+ </style></head><body onload="setTimeout(function(){window.print()},350)">
+ <header class="pdf-head"><div class="pdf-brand">Rumah Quran Al-Khansa</div><h1>Laporan Dashboard Hafalan Santri</h1><div class="pdf-meta">Dicetak: ${dateLabel} · Juz yang ditampilkan: Juz ${juz}</div></header>
+ <main>${clone.innerHTML}</main><footer class="pdf-foot"><span>Monitoring Hafalan Santri · Rumah Quran Al-Khansa</span><span>Laporan per santri</span></footer>
+ </body></html>`);
+ win.document.close();
+}
+
 function exportStudentDashboardCsv(){const st=students.find(x=>String(x.id)===String($('sadStudentSelect')?.value||''));if(!st){alert('Pilih santri terlebih dahulu dari panel pencarian di sebelah kiri.');return;}const juz=String($('sadJuzFilter')?.value||'30');const rows=[['Nama Santri','ID Santri','Kelas','Juz','Arah','Level','Nama Surat','Ayat Awal','Ayat Terakhir','Jumlah Ayat','Progres (%)','Status']];for(const dir of ['depan','belakang'])for(let level=1;level<=6;level++){const x=levelStats(st,juz,dir,level);(x.items||[]).forEach(it=>rows.push([st.name||'',st.id||'',st.className||'',juz,dir,level,it.name||it.surahName||'',it.start||1,it.end||0,it.total||'',it.total?Math.round((it.end||0)/it.total*100):'',it.complete?'Selesai':it.inProgress?'Dalam proses':'Belum Dimulai']))}rqDownloadCsv('Pencapaian_Santri_'+String(st.name||'santri').replace(/[^a-z0-9_-]+/gi,'_')+'_'+rqDateStamp()+'.csv',rows)}
-function renderNotesDashboard(){const root=$('notesDashboard');if(!root)return;const q=($('notesSearch')?.value||'').trim().toLocaleLowerCase('id-ID'),cl=$('notesClassFilter')?.value||'all',from=$('notesDateFrom')?.value||'',to=$('notesDateTo')?.value||'';const classes=[...new Set(students.map(s=>s.className).filter(Boolean))].sort((a,b)=>a.localeCompare(b));const sel=$('notesClassFilter');if(sel){const old=sel.value;const html='<option value="all">Semua kelas</option>'+classes.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('');if(sel.innerHTML!==html){sel.innerHTML=html;sel.value=classes.includes(old)?old:'all';}}
-const list=history.filter(h=>String(h.notes||'').trim()).filter(h=>(cl==='all'||(students.find(s=>String(s.id)===String(h.studentId))?.className||h.className)===cl)).filter(h=>{const d=String(h.date||h.createdAt||'').slice(0,10);return(!from||d>=from)&&(!to||d<=to)}).filter(h=>((h.studentName||'')+' '+(h.notes||'')+' '+(h.activity||'')+' '+(h.surahName||'')).toLocaleLowerCase('id-ID').includes(q)).sort((a,b)=>String(b.createdAt||b.date||'').localeCompare(String(a.createdAt||a.date||'')));
-$('notesTotal').textContent=list.length;$('notesStudents').textContent=new Set(list.map(h=>String(h.studentId||h.studentName))).size;$('notesClasses').textContent=new Set(list.map(h=>students.find(s=>String(s.id)===String(h.studentId))?.className||h.className||'').filter(Boolean)).size;
-$('notesTable').innerHTML=list.length?`<table><thead><tr><th>Tanggal</th><th>Santri</th><th>Kelas</th><th>Kegiatan / Materi</th><th>Juz / Level</th><th>Catatan Ustadz</th></tr></thead><tbody>${list.map(h=>{const st=students.find(s=>String(s.id)===String(h.studentId));return `<tr><td>${esc(fmtDate(h.date||h.createdAt||''))}</td><td>${esc(h.studentName||st?.name||'-')}</td><td>${esc(st?.className||h.className||'-')}</td><td>${esc(h.activity||h.surahName||'Input / ujian level')}</td><td>${esc(String(h.juz||'-'))} / ${esc(String(h.level||'-'))}</td><td style="white-space:pre-wrap;min-width:220px">${esc(h.notes)}</td></tr>`}).join('')}</tbody></table>`:'<div class="empty">Belum ada catatan yang sesuai dengan pencarian atau filter.</div>'}
-function exportNotesCsv(){const q=($('notesSearch')?.value||'').trim().toLocaleLowerCase('id-ID'),cl=$('notesClassFilter')?.value||'all',from=$('notesDateFrom')?.value||'',to=$('notesDateTo')?.value||'';const list=history.filter(h=>String(h.notes||'').trim()).filter(h=>(cl==='all'||(students.find(s=>String(s.id)===String(h.studentId))?.className||h.className)===cl)).filter(h=>{const d=String(h.date||h.createdAt||'').slice(0,10);return(!from||d>=from)&&(!to||d<=to)}).filter(h=>((h.studentName||'')+' '+(h.notes||'')+' '+(h.activity||'')+' '+(h.surahName||'')).toLocaleLowerCase('id-ID').includes(q)).sort((a,b)=>String(b.createdAt||b.date||'').localeCompare(String(a.createdAt||a.date||'')));const rows=[['Tanggal','Nama Santri','ID Santri','Kelas','Jenis Kegiatan','Juz','Level','Catatan Ustadz']];list.forEach(h=>{const st=students.find(s=>String(s.id)===String(h.studentId));rows.push([h.date||h.createdAt||'',h.studentName||st?.name||'',h.studentId||st?.id||'',st?.className||h.className||'',h.activity||h.surahName||'Input / ujian level',h.juz||'',h.level||'',h.notes||''])});rqDownloadCsv('Rekap_Catatan_Ustadz_'+rqDateStamp()+'.csv',rows)}
 function renderAchievementDashboard(){
  const root=$('achievementDashboard');if(!root)return;const classFilter=$('achClassFilter')?.value||'all',juzFilter=$('achJuzFilter')?.value||'all',q=($('achStudentSearch')?.value||'').trim().toLowerCase();
  const classes=[...new Set(students.map(s=>s.className).filter(Boolean))].sort((a,b)=>a.localeCompare(b));const sel=$('achClassFilter');if(sel){const old=sel.value;const opts='<option value="all">Semua Kelas</option>'+classes.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('');if(sel.innerHTML!==opts){sel.innerHTML=opts;if(classes.includes(old)||old==='all')sel.value=old;}}
@@ -1629,7 +1670,7 @@ async function seedBuiltinStudents(){
  window.__rqFormResetMarkers=markers;window.__rqFormResetKey=key;
 })();
 
-['achClassFilter','achJuzFilter','achStudentSearch'].forEach(id=>$(id)?.addEventListener(id==='achStudentSearch'?'input':'change',renderAchievementDashboard));$('achRefreshBtn')?.addEventListener('click',()=>renderAchievementDashboard());$('achCsvBtn')?.addEventListener('click',exportClassDashboardCsv);$('sadCsvBtn')?.addEventListener('click',exportStudentDashboardCsv);['notesSearch','notesClassFilter','notesDateFrom','notesDateTo'].forEach(id=>$(id)?.addEventListener(id==='notesSearch'?'input':'change',renderNotesDashboard));$('notesCsvBtn')?.addEventListener('click',exportNotesCsv);$('sadStudentSelect')?.addEventListener('change',renderStudentAchievementDashboard);$('sadJuzFilter')?.addEventListener('change',renderStudentAchievementDashboard);// Performa: saat mengetik, render hanya daftar hasil pencarian; jangan hitung ulang seluruh dashboard pada setiap karakter.
+['achClassFilter','achJuzFilter','achStudentSearch'].forEach(id=>$(id)?.addEventListener(id==='achStudentSearch'?'input':'change',renderAchievementDashboard));$('achRefreshBtn')?.addEventListener('click',()=>renderAchievementDashboard());$('achCsvBtn')?.addEventListener('click',exportClassDashboardCsv);$('sadCsvBtn')?.addEventListener('click',exportStudentDashboardCsv);$('sadPdfBtn')?.addEventListener('click',exportStudentDashboardPdf);$('sadStudentSelect')?.addEventListener('change',renderStudentAchievementDashboard);$('sadJuzFilter')?.addEventListener('change',renderStudentAchievementDashboard);// Performa: saat mengetik, render hanya daftar hasil pencarian; jangan hitung ulang seluruh dashboard pada setiap karakter.
 function refreshSadPickerSearchOnly(){const search=$('sadPickerSearch'),cls=$('sadPickerClass')?.value||'all',selected=$('sadStudentSelect')?.value||'';const q=(search?.value||'').trim().toLocaleLowerCase('id-ID');const filtered=students.filter(st=>(cls==='all'||st.className===cls)&&(!q?false:String(st.name||'').toLocaleLowerCase('id-ID').includes(q))).sort((a,b)=>(a.name||'').localeCompare(b.name||''));renderSadPickerResults(filtered,selected);const clear=$('sadPickerClear');if(clear)clear.hidden=!q;}
 $('sadPickerSearch')?.addEventListener('input',refreshSadPickerSearchOnly);$('sadPickerClear')?.addEventListener('click',()=>{const search=$('sadPickerSearch');if(search){search.value='';refreshSadPickerSearchOnly();search.focus();}});$('sadPickerClass')?.addEventListener('change',refreshSadPickerSearchOnly);
 async function init(){
@@ -1704,7 +1745,7 @@ $('levelExamToggle')?.addEventListener('click',()=>{
 function renderExamStatusControl(){
  const ctx=currentExamContext(),{st,juz,dir,level}=ctx;
  const cb=$('examDoneCheckbox'),status=$('examStatusText'),help=$('examProgressHelp');
- const score=$('examScoreInput'),showScore=$('examShowScoreCheckbox'),date=$('examDateDisplay');
+ const score=$('examScoreInput'),showScore=$('examShowScoreCheckbox'),date=$('examDateDisplay'),notes=$('examNotesInput');
  const saveBtn=$('saveExamStatusBtn'),banner=$('examEligibilityBanner');
  if($('examStudentDisplay'))$('examStudentDisplay').value=st?.name||'';
  if($('examJuzDisplay'))$('examJuzDisplay').value='Juz '+juz;
@@ -1714,7 +1755,7 @@ function renderExamStatusControl(){
   cb.checked=false;cb.disabled=true;
   if(score){score.value='';score.disabled=true}
   if(showScore){showScore.checked=false;showScore.disabled=true}
-  if(date){date.value='';date.disabled=true}
+  if(date){date.value='';date.disabled=true}if(notes){notes.value='';notes.disabled=true}
   if(saveBtn)saveBtn.disabled=true;
   status.className='level-exam-status pending';status.textContent="Belum di Ujian Tasmi'";
   help.textContent='Pilih santri terlebih dahulu.';
@@ -1728,7 +1769,7 @@ function renderExamStatusControl(){
  cb.disabled=!eligible;
  if(score){score.value=rec.examScore??'';score.disabled=!eligible}
  if(showScore){showScore.checked=rec.showExamScore===undefined?true:!!rec.showExamScore;showScore.disabled=!eligible}
- if(date){date.value=rec.examDate||'';date.disabled=!eligible}
+ if(date){date.value=rec.examDate||'';date.disabled=!eligible}if(notes){notes.value=rec.examNotes||'';notes.disabled=!eligible}
  if(saveBtn)saveBtn.disabled=!eligible;
  status.className='level-exam-status '+(rec.examDone?'done':'pending');
  status.textContent=rec.examDone?'Hafalan Sudah di Ujikan':"Belum di Ujian Tasmi'";
@@ -1755,7 +1796,7 @@ function renderExamStatusControl(){
  help.textContent=eligible?req.detail+(rec.examDone?' · Status ujian sudah tersimpan.':' · Syarat terpenuhi. Silakan isi tanggal dan nilai ujian.'):(req.detail+' · Kolom penilaian dikunci sampai seluruh syarat terpenuhi.');
 }
 function previewExamStatus(){const cb=$('examDoneCheckbox'),status=$('examStatusText'),help=$('examProgressHelp'),ctx=currentExamContext();if(!cb||!status||!ctx.st)return;const req=examLevelRequirement(ctx.st,ctx.juz,ctx.dir,ctx.level);if(cb.checked){if(!req.ok){status.className='level-exam-status pending';status.textContent='Belum di Ujian Tasmi’';help.textContent=req.detail+' · Belum memenuhi syarat. Tekan Simpan untuk melihat validasi; data tidak diubah.';return}status.className='level-exam-status pending';status.textContent='Perubahan belum disimpan';help.textContent=req.detail+' · Tekan “Simpan Status Ujian” untuk menyimpan perubahan.'}else{status.className='level-exam-status pending';status.textContent='Perubahan belum disimpan';help.textContent=req.detail+' · Tekan “Simpan Status Ujian” untuk menyimpan perubahan.'}}
-async function saveExamStatus(done){const ctx=currentExamContext(),{st,juz,dir,level}=ctx;if(!st){showExamSaveToast(false,ctx,'Pilih santri terlebih dahulu.');renderExamStatusControl();return}const req=examLevelRequirement(st,juz,dir,level);if(!req.ok){renderExamStatusControl();showExamSaveToast(false,{...ctx,done},'Belum memenuhi syarat ujian. '+req.detail+'. Kolom penilaian dan status ujian hanya dapat diisi setelah seluruh syarat level terpenuhi.');return}const scoreEl=$('examScoreInput'),showEl=$('examShowScoreCheckbox');const rawScore=(scoreEl?.value??'').trim();if(rawScore!==''&&(!Number.isFinite(Number(rawScore))||Number(rawScore)<0||Number(rawScore)>100)){showExamSaveToast(false,{...ctx,done},'Nilai harus berupa angka dari 0 sampai 100.');scoreEl?.focus();return}const prior=examStatusRecord(st,juz,dir,level),now=new Date();const examDate=($('examDateDisplay')?.value||'').trim();const scoreValue=rawScore===''?'':Number(rawScore);const key=keyProgress(st.id,juz,dir,level,'__LEVEL_EXAM_STATUS__');const record={...prior,id:key,key,studentId:st.id,studentName:st.name,juz,dir,level,surahName:'__LEVEL_EXAM_STATUS__',examDone:!!done,status:done?'Hafalan Sudah di Ujikan':"Belum di Ujian Tasmi'",examDate,examScore:scoreValue,showExamScore:!!showEl?.checked,updatedAt:now.toISOString()};try{await new Promise((resolve,reject)=>{const tx=db.transaction('progress','readwrite');tx.objectStore('progress').put(record);tx.oncomplete=()=>resolve();tx.onerror=()=>reject(tx.error||new Error('Transaksi database gagal'));tx.onabort=()=>reject(tx.error||new Error('Transaksi database dibatalkan'))});await refreshAll();renderExamStatusControl();$('inputMessage').textContent='Status ujian, tanggal, dan nilai berhasil disimpan.';showExamSaveToast(true,{...ctx,done},'Status ujian, tanggal, nilai, dan pengaturan tampil nilai berhasil disimpan ke database.')}catch(err){showExamSaveToast(false,{...ctx,done},'Data belum tersimpan. '+(err?.message||'Terjadi kesalahan database.')+'. Silakan coba kembali.');renderExamStatusControl();throw err}}
+async function saveExamStatus(done){const ctx=currentExamContext(),{st,juz,dir,level}=ctx;if(!st){showExamSaveToast(false,ctx,'Pilih santri terlebih dahulu.');renderExamStatusControl();return}const req=examLevelRequirement(st,juz,dir,level);if(!req.ok){renderExamStatusControl();showExamSaveToast(false,{...ctx,done},'Belum memenuhi syarat ujian. '+req.detail+'. Kolom penilaian dan status ujian hanya dapat diisi setelah seluruh syarat level terpenuhi.');return}const scoreEl=$('examScoreInput'),showEl=$('examShowScoreCheckbox');const rawScore=(scoreEl?.value??'').trim();if(rawScore!==''&&(!Number.isFinite(Number(rawScore))||Number(rawScore)<0||Number(rawScore)>100)){showExamSaveToast(false,{...ctx,done},'Nilai harus berupa angka dari 0 sampai 100.');scoreEl?.focus();return}const prior=examStatusRecord(st,juz,dir,level),now=new Date();const examDate=($('examDateDisplay')?.value||'').trim();const examNotes=($('examNotesInput')?.value||'').trim();const scoreValue=rawScore===''?'':Number(rawScore);const key=keyProgress(st.id,juz,dir,level,'__LEVEL_EXAM_STATUS__');const record={...prior,id:key,key,studentId:st.id,studentName:st.name,juz,dir,level,surahName:'__LEVEL_EXAM_STATUS__',examDone:!!done,status:done?'Hafalan Sudah di Ujikan':"Belum di Ujian Tasmi'",examDate,examNotes,examScore:scoreValue,showExamScore:!!showEl?.checked,updatedAt:now.toISOString()};try{await new Promise((resolve,reject)=>{const tx=db.transaction('progress','readwrite');tx.objectStore('progress').put(record);tx.oncomplete=()=>resolve();tx.onerror=()=>reject(tx.error||new Error('Transaksi database gagal'));tx.onabort=()=>reject(tx.error||new Error('Transaksi database dibatalkan'))});await refreshAll();renderExamStatusControl();$('inputMessage').textContent='Status ujian, tanggal, dan nilai berhasil disimpan.';showExamSaveToast(true,{...ctx,done},'Status ujian, tanggal, nilai, dan pengaturan tampil nilai berhasil disimpan ke database.')}catch(err){showExamSaveToast(false,{...ctx,done},'Data belum tersimpan. '+(err?.message||'Terjadi kesalahan database.')+'. Silakan coba kembali.');renderExamStatusControl();throw err}}
 if($('examLevelSelect')&&$('inLevel'))$('examLevelSelect').value=$('inLevel').value;
 $('inLevel')?.addEventListener('change',()=>{if($('examLevelSelect'))$('examLevelSelect').value=$('inLevel').value;renderExamStatusControl()});
 $('inJuz')?.addEventListener('change',renderExamStatusControl);
@@ -2333,3 +2374,4 @@ $id('rqDriveRestoreBtn')?.addEventListener('click',async()=>{
 })();
 </script>
 </body></html>
+
