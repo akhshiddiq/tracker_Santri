@@ -1756,21 +1756,32 @@ function folderLabel(date=new Date()){
 }
 function escapeDriveQuery(value){return String(value).replace(/\\/g,'\\\\').replace(/'/g,"\\'")}
 async function findOrCreateFolder(name,parentId=null){
- const parentClause=parentId?" and '"+parentId+"' in parents":'';
- const q="trashed=false and mimeType='application/vnd.google-apps.folder' and name='"+escapeDriveQuery(name)+"'"+parentClause+" and appProperties has { key='rqApp' and value='"+APP_MARKER+"'}";
- const params=new URLSearchParams({q,pageSize:'10',fields:'files(id,name)'});
+ const parentClause=parentId?" and '"+parentId+"' in parents":" and 'root' in parents";
+ const q="trashed=false and mimeType='application/vnd.google-apps.folder' and name='"+escapeDriveQuery(name)+"'"+parentClause;
+ const params=new URLSearchParams({q,pageSize:'100',fields:'files(id,name,parents)'});
  const found=await driveFetch('https://www.googleapis.com/drive/v3/files?'+params.toString());
  const data=await found.json();
- if(data.files?.length)return data.files[0];
+ if(data.files?.length){
+  const tagged=data.files.find(f=>f.name===name);
+  if(tagged)return tagged;
+ }
  const metadata={name,mimeType:'application/vnd.google-apps.folder',appProperties:{rqApp:APP_MARKER}};
  if(parentId)metadata.parents=[parentId];
- const made=await driveFetch('https://www.googleapis.com/drive/v3/files?fields=id,name,createdTime',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(metadata)});
- return await made.json();
+ const made=await driveFetch('https://www.googleapis.com/drive/v3/files?fields=id,name,createdTime,parents',{
+  method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(metadata)
+ });
+ const folder=await made.json();
+ if(!folder.id)throw new Error(folder.error?.message||'Google Drive gagal membuat folder '+name);
+ return folder;
 }
 async function createBackupFolder(){
+ // Pastikan folder induk dibuat langsung di Drive Saya.
  const root=await findOrCreateFolder('Tracking Backup Hafalan Santri');
+ if(!root?.id)throw new Error('Folder utama Tracking Backup Hafalan Santri gagal dibuat.');
+ // Folder waktu selalu menjadi anak dari folder utama, bukan di Drive Saya.
  const dated=await findOrCreateFolder(folderLabel(),root.id);
- return {...dated,rootName:root.name};
+ if(!dated?.id)throw new Error('Folder backup berdasarkan waktu gagal dibuat.');
+ return {...dated,rootName:root.name,rootId:root.id};
 }
 async function uploadBackup(){
  const payload=await makePayload();
@@ -1782,6 +1793,7 @@ async function uploadBackup(){
   method:'POST',headers:{'Content-Type':'multipart/related; boundary='+boundary},body
  });
  const file=await res.json();
+ if(!file.id)throw new Error(file.error?.message||'File backup gagal diunggah ke Google Drive.');
  const when=new Date(file.createdTime||Date.now()).toLocaleString('id-ID',{timeZone:'Asia/Jakarta'});
  $id('rqDriveLastBackup').textContent='Backup terakhir berhasil: '+when+' · '+folder.rootName+'/'+folder.name+'/'+file.name;
  status('Backup berhasil disimpan di Google Drive: '+folder.rootName+'/'+folder.name+'. '+payload.students.length+' santri, '+payload.history.length+' riwayat, dan '+payload.progress.length+' data progres tersimpan.');
