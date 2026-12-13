@@ -1752,17 +1752,25 @@ function folderLabel(date=new Date()){
  const parts=new Intl.DateTimeFormat('id-ID',{timeZone:'Asia/Jakarta',hour:'2-digit',minute:'2-digit',hourCycle:'h23',weekday:'long',day:'2-digit',month:'short',year:'numeric'}).formatToParts(date);
  const get=t=>parts.find(p=>p.type===t)?.value||'';
  const month=get('month').replace(/\.$/,'');
- return get('hour')+'.'+get('minute')+' WIB '+get('weekday')+', '+get('day')+' '+month+' '+get('year');
+ return get('hour')+'. '+get('minute')+' WIB '+get('weekday')+' , '+get('day')+' '+month+' '+get('year');
 }
-async function createBackupFolder(){
- const name=folderLabel();
- const q="trashed=false and mimeType='application/vnd.google-apps.folder' and name='"+name.replace(/\\/g,'\\\\').replace(/'/g,"\\'")+"' and appProperties has { key='rqApp' and value='"+APP_MARKER+"'}";
+function escapeDriveQuery(value){return String(value).replace(/\\/g,'\\\\').replace(/'/g,"\\'")}
+async function findOrCreateFolder(name,parentId=null){
+ const parentClause=parentId?" and '"+parentId+"' in parents":'';
+ const q="trashed=false and mimeType='application/vnd.google-apps.folder' and name='"+escapeDriveQuery(name)+"'"+parentClause+" and appProperties has { key='rqApp' and value='"+APP_MARKER+"'}";
  const params=new URLSearchParams({q,pageSize:'10',fields:'files(id,name)'});
  const found=await driveFetch('https://www.googleapis.com/drive/v3/files?'+params.toString());
  const data=await found.json();
  if(data.files?.length)return data.files[0];
- const made=await driveFetch('https://www.googleapis.com/drive/v3/files?fields=id,name,createdTime',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,mimeType:'application/vnd.google-apps.folder',appProperties:{rqApp:APP_MARKER}})});
+ const metadata={name,mimeType:'application/vnd.google-apps.folder',appProperties:{rqApp:APP_MARKER}};
+ if(parentId)metadata.parents=[parentId];
+ const made=await driveFetch('https://www.googleapis.com/drive/v3/files?fields=id,name,createdTime',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(metadata)});
  return await made.json();
+}
+async function createBackupFolder(){
+ const root=await findOrCreateFolder('Tracking Backup Hafalan Santri');
+ const dated=await findOrCreateFolder(folderLabel(),root.id);
+ return {...dated,rootName:root.name};
 }
 async function uploadBackup(){
  const payload=await makePayload();
@@ -1775,13 +1783,13 @@ async function uploadBackup(){
  });
  const file=await res.json();
  const when=new Date(file.createdTime||Date.now()).toLocaleString('id-ID',{timeZone:'Asia/Jakarta'});
- $id('rqDriveLastBackup').textContent='Backup terakhir berhasil: '+when+' · '+folder.name+'/'+file.name;
- status('Backup berhasil disimpan di folder '+folder.name+'. '+payload.students.length+' santri, '+payload.history.length+' riwayat, dan '+payload.progress.length+' data progres tersimpan.');
+ $id('rqDriveLastBackup').textContent='Backup terakhir berhasil: '+when+' · '+folder.rootName+'/'+folder.name+'/'+file.name;
+ status('Backup berhasil disimpan di Google Drive: '+folder.rootName+'/'+folder.name+'. '+payload.students.length+' santri, '+payload.history.length+' riwayat, dan '+payload.progress.length+' data progres tersimpan.');
  return file;
 }
 async function listBackups(){
- const q="trashed=false and appProperties has { key='rqApp' and value='"+APP_MARKER+"'}";
- const params=new URLSearchParams({q,orderBy:'createdTime desc',pageSize:'20',fields:'files(id,name,createdTime,size)'});
+ const q="trashed=false and mimeType='application/json' and appProperties has { key='rqApp' and value='"+APP_MARKER+"'}";
+ const params=new URLSearchParams({q,orderBy:'createdTime desc',pageSize:'100',fields:'files(id,name,createdTime,size,mimeType,parents)'});
  const res=await driveFetch('https://www.googleapis.com/drive/v3/files?'+params.toString());
  const data=await res.json();return data.files||[];
 }
