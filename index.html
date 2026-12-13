@@ -552,6 +552,7 @@ pre,.reporttext{max-width:100%;overflow:auto;white-space:pre-wrap;overflow-wrap:
    Laporan lengkap tetap tersedia melalui menu Laporan WhatsApp tersendiri. */
 #inputLiveReport,.input-live-report{display:none!important}
 </style>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
 <div class="page-jump-controls" id="pageJumpControls" aria-label="Navigasi halaman">
@@ -568,12 +569,37 @@ pre,.reporttext{max-width:100%;overflow:auto;white-space:pre-wrap;overflow-wrap:
 </section>
 <button class="nav" data-view="dashboard">▦ Dashboard</button><button class="nav" data-view="achievementDashboard">▦ Dashboard Per Kelas</button><button class="nav" data-view="studentAchievementDashboard">◉ Dashboard Per Santri</button><button class="nav" data-view="notesDashboard">▤ Dashboard Catatan</button><button class="nav active" data-view="input">＋ Input Hafalan</button><button class="nav" data-view="students">♙ Data Santri</button><button class="nav" data-view="progressView">▤ Progres Hafalan</button><button class="nav" data-view="history">◷ Riwayat Input</button><button class="nav" data-view="reports">▣ Laporan WhatsApp</button><button class="nav" data-view="materialAchievements">▤ Materi & Capaian Level Santri</button><button class="nav" data-view="settings">⚙ Materi & Pengaturan</button>
 
-<button type="button" class="nav" data-view="dataManagement">▣ Data</button>
+<button type="button" class="nav" data-view="saveGoogleDrive">☁ Simpan Ke Google Drive</button><button type="button" class="nav" data-view="getGoogleDrive">↧ Ambil Data dari Google Drive</button><button type="button" class="nav" data-view="dataManagement">▣ Data</button>
 <div class="menu-theme-footer" id="menuThemeFooter">
   <div class="menu-footer-divider"></div>
   <button class="secondary" id="themeBtn">☾ Mode malam</button>
 </div>
 </aside><main class="content">
+<section class="view" id="saveGoogleDrive">
+  <div class="panel">
+    <h2>Simpan Ke Google Drive</h2>
+    <p class="sub">Hubungkan akun Google terlebih dahulu, kemudian simpan seluruh backup aplikasi ke Google Drive.</p>
+    <div class="notice" id="rqDriveUploadStatus" role="status" aria-live="polite">Belum terhubung ke Google. Tekan Hubungkan ke Google.</div>
+    <div class="form-actions" style="gap:9px">
+      <button type="button" id="rqDriveUploadConnectBtn">Hubungkan ke Google</button>
+      <button type="button" id="rqDriveBackupBtn" class="secondary" disabled>Bismillah Simpan Ke Google Drive</button>
+    </div>
+    <p class="data-page-hint" id="rqDriveLastBackup">Belum ada backup online pada sesi ini.</p>
+    <p class="data-page-hint">Backup mencakup data santri, riwayat input, progres hafalan, dan pengaturan. Setiap penyimpanan membuat file backup baru tanpa menimpa backup sebelumnya.</p>
+  </div>
+</section>
+<section class="view" id="getGoogleDrive">
+  <div class="panel">
+    <h2>Ambil Data dari Google Drive</h2>
+    <p class="sub">Hubungkan akun Google yang memiliki file backup RQ Al-Khansa, lalu ambil backup terbaru ke website ini.</p>
+    <div class="notice" id="rqDriveRestoreStatus" role="status" aria-live="polite">Belum terhubung ke Google. Tekan Hubungkan ke Google.</div>
+    <div class="form-actions" style="gap:9px">
+      <button type="button" id="rqDriveRestoreConnectBtn">Hubungkan ke Google</button>
+      <button type="button" id="rqDriveRestoreBtn" class="secondary" disabled>Ambil Data dari Google Drive</button>
+    </div>
+    <p class="data-page-hint">Data dari backup akan digabungkan ke penyimpanan lokal berdasarkan ID. Jika ada ID yang sama, data lokal dapat diperbarui. Website akan menampilkan konfirmasi sebelum proses penggabungan.</p>
+  </div>
+</section>
 <section class="view" id="dataManagement">
   <div class="panel data-page-panel">
     <h2>Pengelolaan Data</h2>
@@ -1675,4 +1701,127 @@ if($('examLevelSelect')&&$('inLevel'))$('examLevelSelect').value=$('inLevel').va
  });
 })();
 </script>
+
+<script id="rq-google-drive-backup">
+(()=>{
+'use strict';
+const CLIENT_ID='770869049768-ovckbo7odg0ss30beo1qptgj55s5askq.apps.googleusercontent.com';
+const DRIVE_SCOPE='https://www.googleapis.com/auth/drive.file';
+const APP_MARKER='rq-alkhansa-hafalan-v1';
+const $id=id=>document.getElementById(id);
+let accessToken=null, tokenExpiresAt=0, tokenClient=null, busy=false;
+const status=(message,isError=false)=>{
+ ['rqDriveUploadStatus','rqDriveRestoreStatus'].forEach(id=>{const el=$id(id);if(!el)return;el.textContent=message;el.style.background=isError?'#fff0f0':'var(--green2)';el.style.color=isError?'#8b1d1d':'var(--text)'});
+};
+const buttons=(enabled)=>{
+ ['rqDriveBackupBtn','rqDriveRestoreBtn'].forEach(id=>{const b=$id(id);if(b)b.disabled=!enabled||busy});
+ ['rqDriveUploadConnectBtn','rqDriveRestoreConnectBtn'].forEach(id=>{const c=$id(id);if(c)c.disabled=busy});
+};
+const setBusy=(value)=>{busy=value;buttons(!!accessToken&&Date.now()<tokenExpiresAt)};
+function makeTokenClient(){
+ if(!window.google?.accounts?.oauth2)throw new Error('Layanan login Google belum siap. Muat ulang halaman lalu coba lagi.');
+ if(!tokenClient)tokenClient=google.accounts.oauth2.initTokenClient({
+  client_id:CLIENT_ID,scope:DRIVE_SCOPE,
+  callback:(response)=>{
+   if(response?.error){accessToken=null;tokenExpiresAt=0;buttons(false);status('Login Google gagal: '+response.error,true);return}
+   accessToken=response.access_token;
+   tokenExpiresAt=Date.now()+Math.max(60,Number(response.expires_in||3600)-60)*1000;
+   buttons(true);status('Terhubung ke Google Drive. Akun siap digunakan untuk backup dan pemulihan.');
+  },
+  error_callback:(err)=>{status('Jendela login Google tidak dapat dibuka: '+(err?.message||'periksa izin popup browser.'),true)}
+ });
+ return tokenClient;
+}
+function ensureToken(){
+ if(!accessToken||Date.now()>=tokenExpiresAt)throw new Error('Sesi Google berakhir. Tekan Hubungkan Google Drive kembali.');
+ return accessToken;
+}
+async function driveFetch(url,options={}){
+ const token=ensureToken();
+ const headers=new Headers(options.headers||{});
+ headers.set('Authorization','Bearer '+token);
+ const response=await fetch(url,{...options,headers});
+ if(response.status===401){accessToken=null;tokenExpiresAt=0;buttons(false);throw new Error('Sesi Google berakhir. Hubungkan kembali Google Drive.')}
+ if(!response.ok){let detail='';try{const j=await response.json();detail=j.error?.message||''}catch(_){}throw new Error(detail||('Google Drive merespons HTTP '+response.status))}
+ return response;
+}
+async function makePayload(){
+ return {schemaVersion:1,exportedAt:new Date().toISOString(),sourceApp:'Monitoring Hafalan Santri RQ Al-Khansa',students:await getAll('students'),history:await getAll('history'),progress:await getAll('progress'),settings:await getAll('settings')};
+}
+function folderLabel(date=new Date()){
+ const parts=new Intl.DateTimeFormat('id-ID',{timeZone:'Asia/Jakarta',hour:'2-digit',minute:'2-digit',hourCycle:'h23',weekday:'long',day:'2-digit',month:'short',year:'numeric'}).formatToParts(date);
+ const get=t=>parts.find(p=>p.type===t)?.value||'';
+ const month=get('month').replace(/\.$/,'');
+ return get('hour')+'.'+get('minute')+' WIB '+get('weekday')+', '+get('day')+' '+month+' '+get('year');
+}
+async function createBackupFolder(){
+ const name=folderLabel();
+ const q="trashed=false and mimeType='application/vnd.google-apps.folder' and name='"+name.replace(/\\/g,'\\\\').replace(/'/g,"\\'")+"' and appProperties has { key='rqApp' and value='"+APP_MARKER+"'}";
+ const params=new URLSearchParams({q,pageSize:'10',fields:'files(id,name)'});
+ const found=await driveFetch('https://www.googleapis.com/drive/v3/files?'+params.toString());
+ const data=await found.json();
+ if(data.files?.length)return data.files[0];
+ const made=await driveFetch('https://www.googleapis.com/drive/v3/files?fields=id,name,createdTime',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,mimeType:'application/vnd.google-apps.folder',appProperties:{rqApp:APP_MARKER}})});
+ return await made.json();
+}
+async function uploadBackup(){
+ const payload=await makePayload();
+ const folder=await createBackupFolder();
+ const metadata={name:'Tracking Backup Hafalan Santri.json',mimeType:'application/json',parents:[folder.id],appProperties:{rqApp:APP_MARKER}};
+ const boundary='rq_boundary_'+Math.random().toString(36).slice(2);
+ const body='--'+boundary+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+JSON.stringify(metadata)+'\r\n--'+boundary+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+JSON.stringify(payload)+'\r\n--'+boundary+'--';
+ const res=await driveFetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name,createdTime,parents',{
+  method:'POST',headers:{'Content-Type':'multipart/related; boundary='+boundary},body
+ });
+ const file=await res.json();
+ const when=new Date(file.createdTime||Date.now()).toLocaleString('id-ID',{timeZone:'Asia/Jakarta'});
+ $id('rqDriveLastBackup').textContent='Backup terakhir berhasil: '+when+' · '+folder.name+'/'+file.name;
+ status('Backup berhasil disimpan di folder '+folder.name+'. '+payload.students.length+' santri, '+payload.history.length+' riwayat, dan '+payload.progress.length+' data progres tersimpan.');
+ return file;
+}
+async function listBackups(){
+ const q="trashed=false and appProperties has { key='rqApp' and value='"+APP_MARKER+"'}";
+ const params=new URLSearchParams({q,orderBy:'createdTime desc',pageSize:'20',fields:'files(id,name,createdTime,size)'});
+ const res=await driveFetch('https://www.googleapis.com/drive/v3/files?'+params.toString());
+ const data=await res.json();return data.files||[];
+}
+async function restoreLatest(){
+ const files=await listBackups();
+ if(!files.length)throw new Error('Belum ada file backup RQ Al-Khansa yang ditemukan di Google Drive. Buat Backup Online terlebih dahulu.');
+ const file=files[0];
+ const res=await driveFetch('https://www.googleapis.com/drive/v3/files/'+encodeURIComponent(file.id)+'?alt=media');
+ const obj=typeof rqValidateImportObject==='function'?rqValidateImportObject(await res.json()):await res.json();
+ if(!obj||obj.schemaVersion!==1||!Array.isArray(obj.students)||!Array.isArray(obj.history)||!Array.isArray(obj.progress))throw new Error('Isi backup Google Drive tidak sesuai format aplikasi.');
+ const summary='Backup terbaru: '+file.name+'\nTanggal: '+new Date(file.createdTime).toLocaleString('id-ID')+'\nSantri: '+obj.students.length+'\nRiwayat: '+obj.history.length+'\nProgres: '+obj.progress.length+'\n\nData akan DIGABUNG ke database lokal. Data dengan ID sama dapat diperbarui. Lanjutkan?';
+ if(!confirm(summary))return;
+ for(const student of obj.students)await put('students',student);
+ for(const record of obj.history)await put('history',record);
+ for(const item of obj.progress){const p={...item};if(!p.id&&p.key)p.id=p.key;await put('progress',p)}
+ for(const setting of (obj.settings||[]))await put('settings',setting);
+ await refreshAll();
+ $id('rqDriveLastBackup').textContent='Backup yang dipulihkan: '+new Date(file.createdTime).toLocaleString('id-ID')+' · '+file.name;
+ status('Pemulihan selesai. Data dari Google Drive sudah digabungkan ke penyimpanan lokal.');
+}
+['rqDriveUploadConnectBtn','rqDriveRestoreConnectBtn'].forEach(id=>$id(id)?.addEventListener('click',()=>{
+ try{
+  const client=makeTokenClient();
+  status('Membuka login Google…');
+  client.requestAccessToken({prompt:accessToken?'':'consent'});
+ }catch(err){status(err.message||String(err),true)}
+}));
+$id('rqDriveBackupBtn')?.addEventListener('click',async()=>{
+ if(busy)return;
+ try{setBusy(true);status('Sedang mengirim backup ke Google Drive…');await uploadBackup()}
+ catch(err){console.error(err);status('Backup gagal: '+(err.message||err),true)}
+ finally{setBusy(false)}
+});
+$id('rqDriveRestoreBtn')?.addEventListener('click',async()=>{
+ if(busy)return;
+ try{setBusy(true);status('Mencari backup terbaru di Google Drive…');await restoreLatest()}
+ catch(err){console.error(err);status('Sinkronisasi/pemulihan gagal: '+(err.message||err),true)}
+ finally{setBusy(false)}
+});
+})();
+</script>
+
 </body></html>
