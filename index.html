@@ -1151,9 +1151,31 @@ function detailReport(st,juz,dir,opts={}){
  lines.push('Wassalamu’alaikum warahmatullahi wabarakatuh.');
  return lines.join('\n').replace(/\n{3,}/g,'\n\n');
 }
-function ringkasOne(st,juz,dir,opts={}){const lines=['📊 LAPORAN PENCAPAIAN LEVEL HAFALAN SANTRI',`Kelas: ${st.className}`,`Juz: ${juz}`,'━━━━━━━━━━━━━━━━━━',`1️⃣ ${st.name}`,'📊 Pencapaian Hafalan'];for(let l=1;l<=8;l++)lines.push(levelLine(st,juz,dir,l,opts));return lines.join('\n')}
-function groupLevelLine(st,juz,dir,l){const x=levelStatsForWA(st,juz,dir,l);let line;if(l<=6){line=`Level ${l} — ${x.pct}% (${x.done}/${x.total} surat${x.done===x.total&&x.total?' selesai':''})`;if(x.total>0&&x.done===x.total)line='✅ '+line}else line=l===7?`📝 Level 7 — Evaluasi & Pertanyaan: ${x.pct}%`:`🎓 Level 8 — Ujian Tasmi’ Juz ${juz}: ${x.pct}%`;return line}
-function groupReport(cls,juz,dir){const list=students.filter(s=>s.className===cls).sort((a,b)=>a.name.localeCompare(b.name));const inst=settings.institution||'Rumah Quran Al-Khansa';const lines=['Assalamu’alaikum warahmatullahi wabarakatuh.',`Bapak/Ibu Wali Santri, berikut laporan pencapaian level hafalan Al-Qur’an santri ${inst}. Semoga menjadi bahan evaluasi dan motivasi untuk mendampingi putra-putri kita dalam menghafal Al-Qur’an.`,'','📊 LAPORAN PENCAPAIAN LEVEL HAFALAN SANTRI',`Kelas: ${cls}`,`Juz: ${juz}`,'━━━━━━━━━━━━━━━━━━'];list.forEach((st,i)=>{if(i)lines.push('━━━━━━━━━━━━━━━━━━');lines.push(`${i+1}️⃣ ${st.name}`,'📊 Pencapaian Hafalan');for(let l=1;l<=6;l++)lines.push(groupLevelLine(st,juz,dir,l));for(let l=7;l<=8;l++)lines.push(groupLevelLine(st,juz,dir,l))});lines.push('━━━━━━━━━━━━━━━━━━','Semoga Allah Subhanahu wa Ta’ala senantiasa memudahkan putra-putri kita dalam menghafal, menjaga, memahami, dan mengamalkan Al-Qur’an.','Terima kasih atas perhatian, doa, dan kerja sama Bapak/Ibu Wali Santri.','Jazakumullahu khairan.','Wassalamu’alaikum warahmatullahi wabarakatuh.');return lines.join('\n')}
+function ringkasOne(st,juz,dir,opts={}){
+ const lines=['📊 LAPORAN PENCAPAIAN LEVEL HAFALAN SANTRI',`Kelas: ${st.className}`,`Juz: ${juz}`,'━━━━━━━━━━━━━━━━━━',`1️⃣ ${st.name}`,'📊 Pencapaian Hafalan'];
+ for(let l=1;l<=6;l++){
+  const stat=levelStatsForWA(st,juz,dir,l),exam=examStatusRecord(st,juz,dir,l);
+  const suffix=exam.examDone?'surat sudah ujian':'surat';
+  lines.push(`${exam.examDone?'✅ ':''}Level ${l} — ${stat.pct}% (${stat.done}/${stat.total} ${suffix})`);
+  if(exam.examDone){
+   const parts=[];
+   if(exam.examDate){const dt=new Date(exam.examDate+'T12:00:00');if(!Number.isNaN(dt.getTime()))parts.push(new Intl.DateTimeFormat('id-ID',{day:'numeric',month:'short',year:'numeric'}).format(dt));}
+   if(opts.showScores&&exam.showExamScore&&exam.examScore!==''&&exam.examScore!==null&&exam.examScore!==undefined&&Number.isFinite(Number(exam.examScore))){
+    parts.push('Nilai: '+Number(exam.examScore));
+    const pred=scorePredicate(exam.examScore);if(pred)parts.push('Predikat: '+pred);
+   }
+   if(parts.length)lines.push('🎓 Ujian: '+parts.join(' · '));
+  }
+  if(l<6)lines.push('');
+ }
+ const l7=levelStatsForWA(st,juz,dir,7),l8=levelStatsForWA(st,juz,dir,8);
+ lines.push(`📝 Level 7 — Evaluasi & Pertanyaan: ${l7.pct}%`);
+ lines.push(`🎓 Level 8 — Ujian Tasmi’ Juz ${juz}: ${l8.pct}%`);
+ lines.push("Jangan lupa muroja'ah ya, anak sholeh.");
+ return lines.join('\n');
+}
+function groupLevelLine(st,juz,dir,l){const x=levelStatsForWA(st,juz,dir,l);if(l<=6)return `Level ${l} — ${x.pct}% (${x.done}/${x.total} surat)`;return l===7?`📝 Level 7 — Evaluasi & Pertanyaan: ${x.pct}%`:`🎓 Level 8 — Ujian Tasmi’ Juz ${juz}: ${x.pct}%`}
+function groupReport(cls,juz,dir){const list=students.filter(s=>s.className===cls).sort((a,b)=>a.name.localeCompare(b.name));const lines=['Bismillah','📊 LAPORAN PENCAPAIAN LEVEL HAFALAN SANTRI',`Kelas: ${cls}`,`Juz: ${juz}`,'━━━━━━━━━━━━━━━━━━'];list.forEach((st,i)=>{if(i)lines.push('━━━━━━━━━━━━━━━━━━');lines.push(`${i+1}️⃣ *${st.name}*`,'📊 Pencapaian Hafalan');for(let l=1;l<=6;l++)lines.push(groupLevelLine(st,juz,dir,l));for(let l=7;l<=8;l++)lines.push(groupLevelLine(st,juz,dir,l))});lines.push('━━━━━━━━━━━━━━━━━━','Barakallah fiikum');return lines.join('\n')}
 let activeInputReport='detail';
 function syncInputReportControlsFromInput(){
   const student=$('inStudent')?.value||'',juz=$('inJuz')?.value||'30',dir=$('inDirection')?.value||'depan';
